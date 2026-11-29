@@ -280,7 +280,7 @@ export function MyPunchesList({ punches, leaves = [], highlightDate, daysBack = 
 
             <div className="space-y-2 mb-2">
               {pairs.map((pr, i) => (
-                <div key={pr.in?.id ?? pr.out?.id ?? i} aria-label={`כניסה ויציאה ${i + 1} בתאריך ${day}`}>
+                <div key={pr.in?.id ?? pr.out?.id ?? i} role="group" aria-label={`כניסה ויציאה ${i + 1} בתאריך ${day}`}>
                   <div className="grid grid-cols-2 gap-2">
                     <PunchSlot
                       icon={<ArrowRight className="w-3.5 h-3.5" />}
