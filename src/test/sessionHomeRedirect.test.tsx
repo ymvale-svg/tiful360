@@ -15,6 +15,7 @@ function Harness({ initial }: { initial: string }) {
         <Route path="/" element={<div>dashboard</div>} />
         <Route path="/employees" element={<div>employees</div>} />
         <Route path="/payroll" element={<div>payroll</div>} />
+        <Route path="/it-tickets" element={<div>tickets</div>} />
       </Routes>
     </MemoryRouter>
   );
@@ -44,5 +45,15 @@ describe("SessionHomeRedirect", () => {
     render(<Harness initial="/" />);
     fireEvent.click(screen.getByText("to-employees"));
     expect(screen.getByText("employees")).toBeTruthy();
+  });
+
+  it("opens an email deep link to a ticket on a fresh session instead of going home", () => {
+    render(<Harness initial="/it-tickets?ticket=TK-123" />);
+    expect(screen.getByText("tickets")).toBeTruthy();
+  });
+
+  it("still resets a fresh session that opens the ticket list without a deep link", () => {
+    render(<Harness initial="/it-tickets" />);
+    expect(screen.getByText("dashboard")).toBeTruthy();
   });
 });
