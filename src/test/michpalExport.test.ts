@@ -11,6 +11,7 @@ import {
   DEFAULT_MICHPAL_SOURCE,
   currentMonthKey,
   matchesSource,
+  isPayrollCorrection,
   toMichpalDate,
 } from "@/lib/michpalExport";
 
@@ -78,6 +79,33 @@ describe("michpal export", () => {
     expect(matchesSource("clock", "remote")).toBe(false);
     expect(matchesSource("portal_remote", "remote")).toBe(true);
     expect(matchesSource("portal_remote", "combined")).toBe(true);
+  });
+
+  it("puts payroll corrections only under 'corrections' (and combined), never under clock or remote", () => {
+    const codes = new Map([["e1", "626"]]);
+    const punches = [
+      { employee_id: "e1", punch_at: "2026-11-01T05:57:00Z", direction: "in", source: "clock", status: "approved" },
+      // exit added by payroll in the monthly report
+      { employee_id: "e1", punch_at: "2026-11-01T13:30:00Z", direction: "out", source: "manual", status: "approved" },
+      // clock punch whose time payroll edited
+      { employee_id: "e1", punch_at: "2026-11-02T14:00:00Z", direction: "out", source: "clock", status: "approved", edit_role: "admin" },
+      // the employee's own edit is not a payroll correction
+      { employee_id: "e1", punch_at: "2026-11-03T14:00:00Z", direction: "out", source: "clock", status: "approved", edit_role: "employee_self" },
+      { employee_id: "e1", punch_at: "2026-11-03T05:00:00Z", direction: "in", source: "portal_remote", status: "approved" },
+    ];
+    const times = (f: Parameters<typeof punchesToMichpalRows>[2]) =>
+      punchesToMichpalRows(punches, codes, f).rows.map((r) => `${r.date} ${r.time}`);
+    expect(times("corrections")).toEqual(["2026-11-01 15:30:00", "2026-11-02 16:00:00"]);
+    expect(times("clock")).toEqual(["2026-11-01 07:57:00", "2026-11-03 16:00:00"]);
+    expect(times("remote")).toEqual(["2026-11-03 07:00:00"]);
+    expect(times("combined")).toHaveLength(5);
+  });
+
+  it("recognises a payroll correction", () => {
+    expect(isPayrollCorrection({ source: "manual" })).toBe(true);
+    expect(isPayrollCorrection({ source: "clock", edit_role: "admin" })).toBe(true);
+    expect(isPayrollCorrection({ source: "clock", edit_role: "employee_self" })).toBe(false);
+    expect(isPayrollCorrection({ source: "manual_self" })).toBe(false);
   });
 
   it("maps punches and reports skipped rows", () => {
