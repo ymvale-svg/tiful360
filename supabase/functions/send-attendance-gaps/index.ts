@@ -2,6 +2,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { sendTemplateEmailLogged } from '../_shared/send-email-logged.ts'
 import { fetchAllRows } from '../_shared/fetchAllRows.ts'
+import { buildMonthReport } from '../_shared/attendance-gaps-report.ts'
+import { describeGap } from '../_shared/transactional-email-templates/attendance-gaps.tsx'
 
 const APP_URL = 'https://tiful360.com'
 
@@ -94,6 +96,26 @@ Deno.serve(async (req) => {
   // Company name for email
   const { data: company } = await admin.from('companies').select('name').eq('id', company_id).single()
 
+  // The employee's whole month for the email: punches, approved absences and company holidays.
+  const empIds = [...byEmp.keys()]
+  const dayStart = new Date(`${from}T00:00:00+02:00`)
+  dayStart.setUTCHours(dayStart.getUTCHours() - 1) // cover the summer-time offset too
+  const dayEnd = new Date(`${to}T23:59:59+03:00`)
+  dayEnd.setUTCHours(dayEnd.getUTCHours() + 1)
+  const [punchRows, leaveRows, holidayRows] = empIds.length ? await Promise.all([
+    fetchAllRows((start, end) => admin.from('attendance_punches')
+      .select('employee_id, punch_at, direction')
+      .eq('company_id', company_id).in('employee_id', empIds).neq('status', 'rejected')
+      .gte('punch_at', dayStart.toISOString()).lte('punch_at', dayEnd.toISOString())
+      .order('punch_at').order('id').range(start, end)),
+    admin.from('leave_requests').select('employee_id, request_type, start_date, end_date')
+      .eq('company_id', company_id).in('employee_id', empIds).eq('status', 'approved')
+      .lte('start_date', to).or(`end_date.gte.${from},end_date.is.null`).then((r: any) => r.data ?? []),
+    admin.from('company_holidays').select('holiday_date')
+      .eq('company_id', company_id).gte('holiday_date', from).lte('holiday_date', to).then((r: any) => r.data ?? []),
+  ]) : [[], [], []]
+  const holidays = new Set((holidayRows as any[]).map((h) => String(h.holiday_date).slice(0, 10)))
+
   let queued = 0
   let skipped_no_email = 0
   const errors: string[] = []
@@ -101,8 +123,14 @@ Deno.serve(async (req) => {
   for (const [empId, info] of byEmp.entries()) {
     if (!info.email) { skipped_no_email++; continue }
 
-    const firstGap = info.rows[0]?.gap_date as string
-    const correctionUrl = `${APP_URL}/portal?tab=attendance&correction=open&date=${firstGap}`
+    // The gap-answer form in the portal: hours, sick (with a sick note) or vacation for each missing day.
+    const correctionUrl = `${APP_URL}/portal?tab=attendance&gaps=${String(from).slice(0, 7)}`
+    const days = buildMonthReport({
+      from, to, holidays,
+      punches: (punchRows as any[]).filter((p) => p.employee_id === empId),
+      leaves: (leaveRows as any[]).filter((l) => l.employee_id === empId),
+      gaps: new Map(info.rows.map((r: any) => [String(r.gap_date).slice(0, 10), describeGap({ type: r.gap_type, punches: r.punch_times ?? '' })])),
+    })
 
     const templateData = {
       employeeName: info.full_name,
@@ -110,6 +138,7 @@ Deno.serve(async (req) => {
       fromDate: formatDateIL(from),
       toDate: formatDateIL(to),
       correctionUrl,
+      days,
       gaps: info.rows.map((r: any) => ({
         date: formatDateIL(r.gap_date),
         weekday: WEEKDAYS[new Date(r.gap_date).getDay()],

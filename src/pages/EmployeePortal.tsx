@@ -49,6 +49,8 @@ import { MyTax101FormsList } from "@/components/portal/MyTax101FormsList";
 import { useMyPunches, useCreateRemotePunch } from "@/hooks/useAttendancePunches";
 import { useMyPendingTax101 } from "@/hooks/useTax101";
 import { MyPunchesList } from "@/components/portal/MyPunchesList";
+import { AttendanceGapForm } from "@/components/portal/AttendanceGapForm";
+import { gapFormMonth } from "@/lib/attendanceGapForm";
 import { MonthReportConfirm } from "@/components/portal/MonthReportConfirm";
 import { useToast } from "@/hooks/use-toast";
 import { InstallAppBanner } from "@/components/InstallAppBanner";
@@ -593,6 +595,13 @@ export default function EmployeePortal() {
           <div className="animate-fade-in space-y-3">
             {withEmployee((emp) => (
               <>
+                {gapFormMonth(searchParams.get("gaps")) && (
+                  <AttendanceGapForm
+                    employee={emp}
+                    month={gapFormMonth(searchParams.get("gaps"))!}
+                    onDone={() => { const n = new URLSearchParams(searchParams); n.delete("gaps"); setSearchParams(n, { replace: true }); }}
+                  />
+                )}
                 <MonthReportConfirm employeeId={emp.id} />
                 <StateView
                   loading={punchesQuery.isLoading}

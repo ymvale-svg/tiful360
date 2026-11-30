@@ -898,6 +898,7 @@ export type Database = {
       }
       attendance_corrections: {
         Row: {
+          absence_type: Database["public"]["Enums"]["leave_request_type"] | null
           applied_at: string | null
           attachment_url: string | null
           attendance_record_id: string | null
@@ -921,6 +922,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          absence_type?: Database["public"]["Enums"]["leave_request_type"] | null
           applied_at?: string | null
           attachment_url?: string | null
           attendance_record_id?: string | null
@@ -944,6 +946,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          absence_type?: Database["public"]["Enums"]["leave_request_type"] | null
           applied_at?: string | null
           attachment_url?: string | null
           attendance_record_id?: string | null

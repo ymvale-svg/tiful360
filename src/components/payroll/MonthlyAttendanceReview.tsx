@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useConfirm } from "@/components/feedback/ConfirmDialog";
 import { IconButton } from "@/components/feedback/IconButton";
+import { LeaveAttachmentLink } from "@/components/LeaveAttachmentLink";
 import { undoToast } from "@/components/feedback/undoToast";
 import { deletePunch, restorePunch, type PunchClient, type PunchStatus } from "@/lib/punchDelete";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -134,7 +135,7 @@ export function MonthlyAttendanceReview() {
     queryKey: ["attendance-corrections", "mar", activeCompanyId, month], enabled,
     queryFn: async () => {
       const { data, error } = await supabase.from("attendance_corrections")
-        .select("id, employee_id, correction_date, requested_check_in, requested_check_out, reason, status")
+        .select("id, employee_id, correction_date, requested_check_in, requested_check_out, reason, status, absence_type, attachment_url, initiated_by")
         .eq("company_id", activeCompanyId!).eq("status", "pending")
         .gte("correction_date", from).lte("correction_date", to);
       if (error) throw error;
@@ -522,7 +523,11 @@ function DayRow({ r, emp, pending, busy, canApprove, onTime, onDelete, onLeave, 
       {pending.map((c: any) => (
         <tr key={c.id} className="bg-primary/5">
           <td colSpan={6} className="p-1 text-xs">
-            <b>בקשת תיקון:</b> כניסה {hhmm(c.requested_check_in) || "—"} · יציאה {hhmm(c.requested_check_out) || "—"} · נימוק: {c.reason ?? "—"}
+            <b>{c.initiated_by === "gap_form" ? "תשובת העובד:" : "בקשת תיקון:"}</b>{" "}
+            {c.absence_type
+              ? <>{LEAVE_TYPE_LABEL[c.absence_type] ?? c.absence_type}{c.attachment_url && <> · <LeaveAttachmentLink value={c.attachment_url} className="underline text-primary">אישור מחלה 📎</LeaveAttachmentLink></>}</>
+              : <>כניסה {hhmm(c.requested_check_in) || "—"} · יציאה {hhmm(c.requested_check_out) || "—"}</>}
+            {" "}· נימוק: {c.reason ?? "—"}
           </td>
           <td className="p-1">
             {canApprove && <div className="flex gap-1">

@@ -14,6 +14,9 @@ describe("employee portal tab URL state", () => {
     expect(resolvePortalLocation(p("tab=attendance&highlight=2026-05-12")).tab).toBe("attendance");
     expect(portalLocationParams(p("tab=attendance&highlight=2026-05-12"), { tab: "attendance" }).toString()).toBe("tab=attendance&highlight=2026-05-12");
     expect(portalLocationParams(p("tab=attendance&highlight=2026-05-12"), { tab: "home" }).toString()).toBe("");
+    // the gap-answer form link from the attendance-gaps email stays on the attendance tab only
+    expect(portalLocationParams(p("tab=attendance&gaps=2026-11"), { tab: "attendance" }).toString()).toBe("tab=attendance&gaps=2026-11");
+    expect(portalLocationParams(p("tab=attendance&gaps=2026-11"), { tab: "home" }).toString()).toBe("");
   });
   it("maps the old tile ids into the new tabs", () => {
     expect(resolvePortalLocation(p("tab=assets"))).toMatchObject({ tab: "more", view: "assets" });
