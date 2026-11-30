@@ -98,6 +98,22 @@ describe("michpal export", () => {
     expect(res.skippedNoCode).toBe(1);
   });
 
+  it("exports a corrected day as only its current punches: deleted punches drop out, an edited exit shows its new time", () => {
+    const codes = new Map([["e1", "626"]]);
+    const res = punchesToMichpalRows(
+      [
+        // 01/11: entry 07:57 kept; duplicate "entry" 12:15 deleted in the monthly report (soft delete = rejected)
+        { employee_id: "e1", punch_at: "2026-11-01T05:57:00Z", direction: "in", source: "clock", status: "approved" },
+        { employee_id: "e1", punch_at: "2026-11-01T10:15:00Z", direction: "in", source: "clock", status: "rejected" },
+        // exit added/updated to 15:30 by payroll
+        { employee_id: "e1", punch_at: "2026-11-01T13:30:00Z", direction: "out", source: "manual", status: "approved" },
+      ],
+      codes,
+      "combined",
+    );
+    expect(res.rows.map((r) => `${r.time} ${r.action}`)).toEqual(["07:57:00 0", "15:30:00 1"]);
+  });
+
   it("strips the EMP- prefix from employee codes", () => {
     const codes = new Map([["e1", "EMP-309"], ["e2", "emp-5"], ["e3", "626"]]);
     const res = punchesToMichpalRows(
