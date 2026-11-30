@@ -29,3 +29,9 @@
 - Each module registers its capabilities (`registerModule(id, name, caps, views)`). The groups matrix is generated from the registry, grouped by module; capabilities nobody has decided on are flagged "חדש · בחרו למי לתת" and are granted to no one until decided.
 - Navigation and direct routes are filtered by the same registry ("אין הרשאה" screen).
 - A test asserts every capability used in code is registered and every registered capability appears in the matrix.
+
+## Every list: table or tiles
+- Every data table has a "☰ טבלה / ▦ אריחים" switch above it; the choice is remembered per viewer and per list.
+- Tiles reuse the same rows and the same click target, with a 16:9 picture on top: vehicle photo (uploaded, else the latest handover photo, else an illustration), product photo, fine document, first ticket photo, or an employee avatar (initials on a hue derived from the employee).
+- Vehicles get a "צלם רכב" capture in the vehicle header, like assets.
+- Plates and codes (`.mono`) never wrap.
