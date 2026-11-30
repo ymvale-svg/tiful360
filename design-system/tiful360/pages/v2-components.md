@@ -32,6 +32,6 @@
 
 ## Every list: table or tiles
 - Every data table has a "☰ טבלה / ▦ אריחים" switch above it; the choice is remembered per viewer and per list.
-- Tiles reuse the same rows and the same click target, with a 16:9 picture on top: vehicle photo (uploaded, else the latest handover photo, else an illustration), product photo, fine document, first ticket photo, or an employee avatar (initials on a hue derived from the employee).
+- Tiles reuse the same rows and the same click target, with a 16:9 picture on top: vehicle photo (the front photo of the FIRST handover; a photo taken from the vehicle card overrides it; else an illustration), product photo, fine document, first ticket photo, or an employee avatar (initials on a hue derived from the employee).
 - Vehicles get a "צלם רכב" capture in the vehicle header, like assets.
 - Plates and codes (`.mono`) never wrap.
