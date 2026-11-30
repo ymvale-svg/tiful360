@@ -86,3 +86,15 @@ describe("buildReviewDays — יציאה וחזרה באותו יום", () => {
     expect(r.status).toBe("partial");
   });
 });
+
+describe("buildReviewDays — leave type for the status select", () => {
+  it("a day under an approved leave carries its type, so the screen can change it", () => {
+    const rows = buildReviewDays(
+      ["2026-11-02", "2026-11-03"],
+      [],
+      [{ start_date: "2026-11-02", end_date: "2026-11-02", request_type: "sick" }],
+    );
+    expect(rows[0]).toMatchObject({ status: "leave", leave: "מחלה", leaveType: "sick" });
+    expect(rows[1]).toMatchObject({ status: "missing", leave: null, leaveType: null });
+  });
+});

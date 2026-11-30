@@ -47,14 +47,20 @@ export function monthWorkingDays(
   return out;
 }
 
-/** תווית ההיעדרות המאושרת המכסה את היום הנתון, או null אם אין. */
-export function leaveLabelForDay(leaves: ApprovedLeave[], dayKey: string): string | null {
+/** סוג ההיעדרות המאושרת המכסה את היום הנתון (vacation / sick / …), או null אם אין. */
+export function leaveTypeForDay(leaves: ApprovedLeave[], dayKey: string): string | null {
   for (const l of leaves) {
     const start = String(l.start_date).slice(0, 10);
     const end = l.end_date ? String(l.end_date).slice(0, 10) : "9999-12-31";
-    if (dayKey >= start && dayKey <= end) return LEAVE_TYPE_LABEL[l.request_type] ?? "היעדרות";
+    if (dayKey >= start && dayKey <= end) return l.request_type;
   }
   return null;
+}
+
+/** תווית ההיעדרות המאושרת המכסה את היום הנתון, או null אם אין. */
+export function leaveLabelForDay(leaves: ApprovedLeave[], dayKey: string): string | null {
+  const type = leaveTypeForDay(leaves, dayKey);
+  return type ? (LEAVE_TYPE_LABEL[type] ?? "היעדרות") : null;
 }
 
 export interface MonthPunch {
@@ -77,6 +83,8 @@ export interface ReviewDay {
   workedMinutes: number;
   breakMinutes: number;
   leave: string | null;
+  /** סוג ההיעדרות (vacation / sick / reserve / …) כשיש */
+  leaveType: string | null;
   status: DayStatus;
 }
 
@@ -94,13 +102,14 @@ export function buildReviewDays(
     const { pairs, workedMinutes, breakMinutes, hasGap } = pairDayPunches(byDay.get(day) ?? []);
     const inPunch = pairs.find((p) => p.in)?.in ?? null;
     const outPunch = [...pairs].reverse().find((p) => p.out)?.out ?? null;
-    const leave = leaveLabelForDay(leaves, day);
+    const leaveType = leaveTypeForDay(leaves, day);
+    const leave = leaveType ? (LEAVE_TYPE_LABEL[leaveType] ?? "היעדרות") : null;
     let status: DayStatus;
     if (pairs.length && !hasGap) status = "ok";
     else if (leave) status = "leave";
     else if (pairs.length) status = "partial";
     else status = "missing";
-    return { day, inPunch, outPunch, pairs, workedMinutes, breakMinutes, leave, status };
+    return { day, inPunch, outPunch, pairs, workedMinutes, breakMinutes, leave, leaveType, status };
   });
 }
 
