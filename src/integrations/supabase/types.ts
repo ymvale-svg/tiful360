@@ -4762,6 +4762,17 @@ export type Database = {
         Args: { _correction_id: string }
         Returns: undefined
       }
+      apply_attendance_day_leave: {
+        Args: {
+          _actor: string
+          _attachment: string
+          _day: string
+          _employee_id: string
+          _reason: string
+          _type: Database["public"]["Enums"]["leave_request_type"]
+        }
+        Returns: undefined
+      }
       attendance_report_visible_employee_ids: {
         Args: { _company_id: string }
         Returns: {
