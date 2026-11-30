@@ -5420,6 +5420,14 @@ export type Database = {
         Args: { _company_id: string }
         Returns: undefined
       }
+      set_attendance_day_leave: {
+        Args: {
+          _day: string
+          _employee_id: string
+          _type: Database["public"]["Enums"]["leave_request_type"]
+        }
+        Returns: undefined
+      }
       set_company_attendance_auto_approve: {
         Args: { _company_id: string; _value: boolean }
         Returns: boolean

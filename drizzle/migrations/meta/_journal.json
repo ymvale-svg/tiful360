@@ -379,6 +379,13 @@
       "when": 1796030000000,
       "tag": "0053_set_attendance_day_leave",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796037581293,
+      "tag": "0054_set_attendance_day_leave",
+      "breakpoints": true
     }
   ]
 }
