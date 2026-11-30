@@ -148,7 +148,11 @@ export function downloadMichpalCsv(
 
 // ---- מיפוי נתוני המערכת לשורות מיכפל ----
 
-export type MichpalSource = "clock" | "remote" | "combined";
+/**
+ * clock / remote — the punches as recorded; corrections — punches payroll added or whose time payroll edited
+ * (they appear only there and in combined); combined — everything.
+ */
+export type MichpalSource = "clock" | "remote" | "corrections" | "combined";
 /** מקור הנתונים שנבחר כברירת מחדל בייצוא. */
 export const DEFAULT_MICHPAL_SOURCE: MichpalSource = "combined";
 /** מפתח חודש (YYYY-MM) של החודש הנוכחי — ברירת המחדל לייצוא. */
@@ -157,7 +161,12 @@ export function currentMonthKey(now: Date = new Date()): string {
 }
 
 /** מקורות ההחתמה הנחשבים "החתמה מרחוק" */
-export const REMOTE_SOURCES = ["portal_remote", "manual_self", "manual", "portal"];
+export const REMOTE_SOURCES = ["portal_remote", "manual_self", "portal"];
+
+/** Punches payroll entered: added in the monthly report (source "manual") or time edited via admin_edit_punch_time. */
+export function isPayrollCorrection(p: { source: string; edit_role?: string | null }): boolean {
+  return p.source === "manual" || p.edit_role === "admin";
+}
 
 /**
  * נירמול קוד עובד ל"זיהוי כרטיס" במיכפל.
@@ -169,8 +178,9 @@ export function normalizeCardId(rawCode: string): string {
   return code;
 }
 
-export function matchesSource(source: string, filter: MichpalSource): boolean {
+export function matchesSource(source: string, filter: MichpalSource, isCorrection = false): boolean {
   if (filter === "combined") return true;
+  if (filter === "corrections" || isCorrection) return filter === "corrections" && isCorrection;
   const isRemote = REMOTE_SOURCES.includes(source);
   return filter === "remote" ? isRemote : !isRemote;
 }
@@ -181,6 +191,8 @@ export interface PunchLike {
   direction: string;
   source: string;
   status: string;
+  /** raw_payload.manual_edit.edited_by_role — "admin" when payroll edited the time */
+  edit_role?: string | null;
 }
 
 export interface PunchMapResult {
@@ -202,7 +214,7 @@ export function punchesToMichpalRows(
 
   for (const p of punches) {
     if (p.status === "rejected") continue;
-    if (!matchesSource(p.source, filter)) continue;
+    if (!matchesSource(p.source, filter, isPayrollCorrection(p))) continue;
     if (!p.employee_id) { skippedNoCode++; continue; }
     const code = normalizeCardId(codeByEmployee.get(p.employee_id) ?? "");
     if (!code) { skippedNoCode++; continue; }

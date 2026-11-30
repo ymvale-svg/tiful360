@@ -1,5 +1,8 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useConfirm } from "@/components/feedback/ConfirmDialog";
+import { IconButton } from "@/components/feedback/IconButton";
+import { undoToast } from "@/components/feedback/undoToast";
+import { deletePunch, restorePunch, type PunchClient, type PunchStatus } from "@/lib/punchDelete";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useCompany } from "@/hooks/useCompany";
@@ -12,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ChevronDown, ChevronLeft, Mail, FileDown, Check, X, Save } from "lucide-react";
+import { ChevronDown, ChevronLeft, Mail, FileDown, Check, X, Save, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { fetchAllRows } from "@/lib/fetchAllRows";
 import { minutesToHM } from "@/lib/attendancePairs";
@@ -24,6 +27,8 @@ import {
 
 const WEEKDAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
 const ABSENCE_TYPES = ["vacation", "sick", "reserve", "training", "unpaid", "personal"] as const;
+/** Select value for "no absence" — back to the status computed from the punches. */
+const NO_ABSENCE = "none";
 
 const fmtDate = (k: string) => { const [y, m, d] = k.split("-"); return `${d}/${m}/${y}`; };
 const fmtTime = (iso?: string | null) =>
@@ -107,11 +112,11 @@ export function MonthlyAttendanceReview() {
     queryKey: ["attendance_punches", "mar", activeCompanyId, month], enabled,
     queryFn: async () => {
       const rows = await fetchAllRows((from, to) => supabase.from("attendance_punches")
-        .select("id, employee_id, punch_at, direction")
+        .select("id, employee_id, punch_at, direction, status")
         .eq("company_id", activeCompanyId!).neq("status", "rejected")
         .gte("punch_at", new Date(y, m - 1, 1).toISOString()).lt("punch_at", new Date(y, m, 1).toISOString())
         .order("punch_at").order("id").range(from, to));
-      return rows as MonthPunch[];
+      return rows as (MonthPunch & { status: PunchStatus })[];
     },
   });
   const { data: leaves = [] } = useQuery({
@@ -207,21 +212,44 @@ export function MonthlyAttendanceReview() {
       }
     }, "השעה נשמרה");
 
-  const markAbsence = async (emp: any, day: string, type: string) => {
-    const ok = await confirm({
-      title: `לסמן ${LEAVE_TYPE_LABEL[type]} ל${emp.full_name}?`,
-      description: `תירשם היעדרות מאושרת מסוג ${LEAVE_TYPE_LABEL[type]} ביום ${dow(day)} ${fmtDate(day)}, והיום לא ייחשב עוד כחוסר החתמה.`,
-      confirmLabel: `סמן ${LEAVE_TYPE_LABEL[type]}`,
-    });
-    if (!ok) return;
-    return run(async () => {
-      const { error } = await supabase.from("leave_requests").insert({
-        company_id: activeCompanyId!, employee_id: emp.id, request_type: type as any,
-        start_date: day, end_date: day, total_days: 1, status: "approved",
-        reason: "עודכן ידנית בדוח הנוכחות החודשי",
-      } as any);
+  /** Soft-deletes a wrong/duplicate punch (status "rejected"), with undo. */
+  const removePunch = async (punch: MonthPunch & { status?: PunchStatus }) => {
+    const previous = punch.status ?? "approved";
+    const client = supabase as unknown as PunchClient;
+    const when = `${fmtDate(new Date(punch.punch_at).toLocaleDateString("en-CA"))} ${fmtTime(punch.punch_at)}`;
+    setBusy(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      const userId = user?.id ?? null;
+      await deletePunch(client, punch.id, userId);
+      refresh();
+      undoToast("ההחתמה נמחקה", {
+        description: when,
+        onUndo: async () => { await restorePunch(client, punch.id, previous, userId); refresh(); },
+      });
+    } catch (e) {
+      toast({ title: "שגיאה במחיקת ההחתמה", description: e instanceof Error ? e.message : String(e), variant: "destructive" });
+    } finally { setBusy(false); }
+  };
+
+  /** Sets (or removes, type null) one day's absence type; atomic split of a longer leave in set_attendance_day_leave. */
+  const setDayLeave = async (emp: any, day: string, type: string | null, previous: string | null) => {
+    if (type === previous) return;
+    const apply = async (t: string | null) => {
+      const { error } = await supabase.rpc("set_attendance_day_leave" as any, { _employee_id: emp.id, _day: day, _type: t });
       if (error) throw error;
-    }, `סומן: ${LEAVE_TYPE_LABEL[type]}`);
+      refresh();
+    };
+    setBusy(true);
+    try {
+      await apply(type);
+      undoToast(type ? `סומן: ${LEAVE_TYPE_LABEL[type]}` : "ההיעדרות הוסרה", {
+        description: `${emp.full_name} · ${dow(day)} ${fmtDate(day)}`,
+        onUndo: () => apply(previous),
+      });
+    } catch (e) {
+      toast({ title: "שגיאה בעדכון היום", description: e instanceof Error ? e.message : String(e), variant: "destructive" });
+    } finally { setBusy(false); }
   };
 
   const review = async (ids: string[], approve: boolean, confirmFirst = false) => {
@@ -380,7 +408,7 @@ export function MonthlyAttendanceReview() {
                         <tbody>
                           {shown.map((r) => (
                             <DayRow key={r.day} r={r} emp={e} pending={pend.filter((c) => c.correction_date === r.day)}
-                              busy={busy} canApprove={canApprove} onTime={setTime} onAbsence={markAbsence} onReview={review} onDirty={markDirty} />
+                              busy={busy} canApprove={canApprove} onTime={setTime} onDelete={removePunch} onLeave={setDayLeave} onReview={review} onDirty={markDirty} />
                           ))}
                           {!shown.length && <tr><td colSpan={7} className="p-3 text-center text-muted-foreground">אין חוסרים החודש</td></tr>}
                         </tbody>
@@ -407,7 +435,7 @@ function ReportStatus({ status }: { status?: string }) {
   return <Badge variant={status === "approved" ? "default" : "secondary"}>{STATUS_LABEL[status] ?? status}</Badge>;
 }
 
-function DayRow({ r, emp, pending, busy, canApprove, onTime, onAbsence, onReview, onDirty }: any) {
+function DayRow({ r, emp, pending, busy, canApprove, onTime, onDelete, onLeave, onReview, onDirty }: any) {
   const day = r as ReviewDay;
   // כל זוג כניסה/יציאה מקבל שורה משלו תחת אותו תאריך.
   const basePairs = day.pairs.length ? day.pairs : [{ in: null, out: null }];
@@ -435,16 +463,28 @@ function DayRow({ r, emp, pending, busy, canApprove, onTime, onAbsence, onReview
           className={cn("border-t align-top", gap && "bg-destructive/15")}>
           <td className="p-1">{fmtDate(r.day)}</td>
           <td className="p-1">{dow(r.day)}</td>
-          <td className="p-1">
+          <td className="p-1"><div className="flex items-center gap-1">
             <Input type="time" className="h-10 w-32" value={v.in}
               onChange={(e) => setVal(i, "in", e.target.value)}
               aria-label={`כניסה ${vals.length > 1 ? `${i + 1} ` : ""}${fmtDate(r.day)}`} />
-          </td>
-          <td className="p-1">
+            {basePairs[i]?.in && (
+              <IconButton label={`מחק כניסה ${fmtTime(basePairs[i].in.punch_at)} ${fmtDate(r.day)}`} size="icon-touch"
+                disabled={busy || changed} onClick={() => onDelete(basePairs[i].in)}>
+                <Trash2 className="w-4 h-4" />
+              </IconButton>
+            )}
+          </div></td>
+          <td className="p-1"><div className="flex items-center gap-1">
             <Input type="time" className="h-10 w-32" value={v.out}
               onChange={(e) => setVal(i, "out", e.target.value)}
               aria-label={`יציאה ${vals.length > 1 ? `${i + 1} ` : ""}${fmtDate(r.day)}`} />
-          </td>
+            {basePairs[i]?.out && (
+              <IconButton label={`מחק יציאה ${fmtTime(basePairs[i].out.punch_at)} ${fmtDate(r.day)}`} size="icon-touch"
+                disabled={busy || changed} onClick={() => onDelete(basePairs[i].out)}>
+                <Trash2 className="w-4 h-4" />
+              </IconButton>
+            )}
+          </div></td>
           {i === 0 && (
             <>
               <td rowSpan={vals.length} className="p-1 whitespace-nowrap align-top">
@@ -452,20 +492,27 @@ function DayRow({ r, emp, pending, busy, canApprove, onTime, onAbsence, onReview
                 {day.breakMinutes > 0 && <div className="text-xs text-muted-foreground">הפסקות {minutesToHM(day.breakMinutes)}</div>}
               </td>
               <td rowSpan={vals.length} className="p-1 align-top">
-                {r.leave ? <Badge variant="secondary">{r.leave}</Badge>
-                  : r.status === "missing" ? <span className="text-destructive font-medium">לא החתים</span>
-                  : r.status === "partial" ? <span className="text-destructive font-medium">חסרה החתמה</span>
-                  : <span className="text-muted-foreground">תקין</span>}
+                {r.status === "ok" ? <span className="text-muted-foreground">תקין</span> : (
+                  <Select value={day.leaveType ?? ""} onValueChange={(v) => { void onLeave(emp, r.day, v === NO_ABSENCE ? null : v, day.leaveType); }}>
+                    <SelectTrigger disabled={busy}
+                      className={cn("h-10 w-36", !day.leaveType && "text-destructive font-medium border-destructive/50")}
+                      aria-label={`מצב ${dow(r.day)} ${fmtDate(r.day)}`}>
+                      <SelectValue placeholder={r.status === "missing" ? "לא החתים" : "חסרה החתמה"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ABSENCE_TYPES.map((t) => <SelectItem key={t} value={t}>{LEAVE_TYPE_LABEL[t]}</SelectItem>)}
+                      {/* a leave type outside the list (e.g. "other") still shows as the current value */}
+                      {day.leaveType && !(ABSENCE_TYPES as readonly string[]).includes(day.leaveType) && (
+                        <SelectItem value={day.leaveType}>{r.leave}</SelectItem>
+                      )}
+                      {day.leaveType && <SelectItem value={NO_ABSENCE}>{day.pairs.length ? "בטל היעדרות — חסרה החתמה" : "בטל היעדרות — לא החתים"}</SelectItem>}
+                    </SelectContent>
+                  </Select>
+                )}
               </td>
               <td rowSpan={vals.length} className="p-1 align-top">
                 <div className="flex items-center gap-1">
                   {changed && <Button size="sm" disabled={busy} onClick={save}><Save className="w-4 h-4 ml-1" />שמור</Button>}
-                  {gap && (
-                    <Select value="" onValueChange={(v) => { void onAbsence(emp, r.day, v); }}>
-                      <SelectTrigger className="h-10 w-36" aria-label={`סמן היעדרות ב-${fmtDate(r.day)}`}><SelectValue placeholder="סמן היעדרות" /></SelectTrigger>
-                      <SelectContent>{ABSENCE_TYPES.map((t) => <SelectItem key={t} value={t}>{LEAVE_TYPE_LABEL[t]}</SelectItem>)}</SelectContent>
-                    </Select>
-                  )}
                 </div>
               </td>
             </>

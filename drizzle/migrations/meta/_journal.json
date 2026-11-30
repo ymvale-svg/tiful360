@@ -372,6 +372,13 @@
       "when": 1795990000000,
       "tag": "0052_restate_attendance_rpc_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796030000000,
+      "tag": "0053_set_attendance_day_leave",
+      "breakpoints": true
     }
   ]
 }

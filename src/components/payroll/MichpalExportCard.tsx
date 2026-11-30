@@ -31,14 +31,19 @@ import {
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
+// edit_role tells a payroll time edit ("admin") from the employee's own; read as a path, not the whole raw_payload (remote punches hold a signature image).
+const PUNCH_COLUMNS: string = "employee_id, punch_at, direction, source, status, edit_role:raw_payload->manual_edit->>edited_by_role";
+
 const SOURCE_LABEL: Record<MichpalSource, string> = {
   clock: "שעון בלבד",
   remote: "החתמה מרחוק בלבד",
+  corrections: "תיקוני חשב",
   combined: "משולב",
 };
 const SOURCE_SLUG: Record<MichpalSource, string> = {
   clock: "clock",
   remote: "remote",
+  corrections: "corrections",
   combined: "combined",
 };
 
@@ -101,7 +106,7 @@ export function MichpalExportCard() {
       if (!activeCompanyId) return [];
       return fetchAllRows((start, end) => supabase
         .from("attendance_punches")
-        .select("employee_id, punch_at, direction, source, status")
+        .select(PUNCH_COLUMNS)
         .eq("company_id", activeCompanyId)
         .gte("punch_at", ilDayStartIso(from))
         .lte("punch_at", ilDayEndIso(to))
@@ -207,6 +212,7 @@ export function MichpalExportCard() {
               <SelectContent>
                 <SelectItem value="clock">שעון בלבד</SelectItem>
                 <SelectItem value="remote">החתמה מרחוק בלבד</SelectItem>
+                <SelectItem value="corrections">תיקוני חשב</SelectItem>
                 <SelectItem value="combined">משולב</SelectItem>
               </SelectContent>
             </Select>
