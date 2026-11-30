@@ -49,5 +49,7 @@ export function portalLocationParams(current: URLSearchParams, next: Partial<Por
   if (next.tab === "more" && next.view) out.set("view", next.view);
   if (next.tab === "knowledge" && next.kind === "guides") out.set("kind", "guides");
   if (next.tab === "attendance" && current.get("highlight")) out.set("highlight", current.get("highlight")!);
+  // the gap-answer form opened from the attendance-gaps email (?gaps=YYYY-MM)
+  if (next.tab === "attendance" && current.get("gaps")) out.set("gaps", current.get("gaps")!);
   return out;
 }
