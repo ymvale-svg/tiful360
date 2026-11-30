@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
     })
   }
 
-  const { company_id, from, to, employee_ids } = body ?? {}
+  const { company_id, from, to, employee_ids, request_id } = body ?? {}
   if (!company_id || !from || !to) {
     return new Response(JSON.stringify({ error: 'company_id, from, to are required' }), {
       status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -119,9 +119,20 @@ Deno.serve(async (req) => {
   let queued = 0
   let skipped_no_email = 0
   const errors: string[] = []
+  // Who was asked for but got no email, and why — shown to payroll instead of a blanket "sent".
+  const not_sent: { employee_id: string; full_name: string; reason: 'no_email' | 'no_gaps' | 'suppressed' | 'error'; detail?: string }[] = []
+  if (Array.isArray(employee_ids) && employee_ids.length) {
+    const missing = employee_ids.filter((id: string) => !byEmp.has(id))
+    if (missing.length) {
+      const { data: names } = await admin.from('employees').select('id, full_name').eq('company_id', company_id).in('id', missing)
+      for (const id of missing) {
+        not_sent.push({ employee_id: id, full_name: (names ?? []).find((n: any) => n.id === id)?.full_name ?? '', reason: 'no_gaps' })
+      }
+    }
+  }
 
   for (const [empId, info] of byEmp.entries()) {
-    if (!info.email) { skipped_no_email++; continue }
+    if (!info.email) { skipped_no_email++; not_sent.push({ employee_id: empId, full_name: info.full_name, reason: 'no_email' }); continue }
 
     // The gap-answer form in the portal: hours, sick (with a sick note) or vacation for each missing day.
     const correctionUrl = `${APP_URL}/portal?tab=attendance&gaps=${String(from).slice(0, 7)}`
@@ -147,7 +158,9 @@ Deno.serve(async (req) => {
       })),
     }
 
-    const idempotencyKey = `attendance-gaps-${empId}-${from}-${to}`
+    // One key per click (request_id from the screen), so payroll can send the same month again after
+    // the employee fixed some days; a fixed per-month key made the mail service silently drop resends.
+    const idempotencyKey = `attendance-gaps-${empId}-${from}-${to}-${request_id || crypto.randomUUID()}`
 
     const result = await sendTemplateEmailLogged(admin, 'attendance-gaps', info.email, {
       templateData,
@@ -157,11 +170,14 @@ Deno.serve(async (req) => {
       queued++
     } else if (result.error) {
       errors.push(`${info.email}: ${result.error}`)
+      not_sent.push({ employee_id: empId, full_name: info.full_name, reason: 'error', detail: result.error })
+    } else {
+      not_sent.push({ employee_id: empId, full_name: info.full_name, reason: 'suppressed', detail: info.email })
     }
   }
 
   return new Response(JSON.stringify({
-    queued, skipped_no_email, total_employees: byEmp.size, errors,
+    queued, skipped_no_email, total_employees: byEmp.size, errors, not_sent,
   }), {
     status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   })

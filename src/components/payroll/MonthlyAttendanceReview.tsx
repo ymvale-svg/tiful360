@@ -3,6 +3,7 @@ import { useConfirm } from "@/components/feedback/ConfirmDialog";
 import { IconButton } from "@/components/feedback/IconButton";
 import { LeaveAttachmentLink } from "@/components/LeaveAttachmentLink";
 import { undoToast } from "@/components/feedback/undoToast";
+import { describeGapsSend, type GapsSendResult } from "@/lib/attendanceGapsSendResult";
 import { deletePunch, restorePunch, type PunchClient, type PunchStatus } from "@/lib/punchDelete";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -282,15 +283,25 @@ export function MonthlyAttendanceReview() {
       confirmLabel: ids.length === 1 ? "שלח מייל" : `שלח ${ids.length} מיילים`,
     });
     if (!ok) return;
-    return run(async () => {
+    setBusy(true);
+    try {
       const { data, error } = await supabase.functions.invoke("send-attendance-gaps", {
-        body: { company_id: activeCompanyId, from, to, employee_ids: ids },
+        body: { company_id: activeCompanyId, from, to, employee_ids: ids, request_id: crypto.randomUUID() },
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
-      const notApproved = ids.filter((id) => reportOf(id)?.status !== "approved");
-      if (notApproved.length) await upsertReports(notApproved, { status: "sent", sent_at: new Date().toISOString() });
-    }, ids.length === 1 ? "הדוח נשלח במייל" : `הדוח נשלח ל-${ids.length} עובדים`);
+      const res = data as GapsSendResult;
+      // Mark "sent to employee" only for those who actually got the email.
+      const missed = new Set((res.not_sent ?? []).map((m) => m.employee_id));
+      const sentIds = ids.filter((id) => !missed.has(id) && reportOf(id)?.status !== "approved");
+      if ((res.queued ?? 0) > 0 && sentIds.length) await upsertReports(sentIds, { status: "sent", sent_at: new Date().toISOString() });
+      const msg = describeGapsSend(res);
+      toast({ title: msg.title, description: msg.description, variant: msg.ok ? undefined : "destructive",
+        ...(msg.description ? { className: "whitespace-pre-line" } : {}) });
+      refresh();
+    } catch (e) {
+      toast({ title: "שליחת המייל נכשלה", description: e instanceof Error ? e.message : String(e), variant: "destructive" });
+    } finally { setBusy(false); }
   };
 
   const exportPdf = (ids: string[]) => {
