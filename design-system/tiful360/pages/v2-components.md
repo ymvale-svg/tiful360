@@ -35,3 +35,7 @@
 - Tiles reuse the same rows and the same click target, with a 16:9 picture on top: vehicle photo (the front photo of the FIRST handover; a photo taken from the vehicle card overrides it; else an illustration), product photo, fine document, first ticket photo, or an employee avatar (initials on a hue derived from the employee).
 - Vehicles get a "צלם רכב" capture in the vehicle header, like assets.
 - Plates and codes (`.mono`) never wrap.
+
+## Back to the parent screen
+- Every sub-screen starts with one back control: a 44px pill with the parent's nav icon and name ("→ ביטוחים"), a tinted arrow chip that nudges on hover, `aria-label="חזרה ל…"`.
+- Keyboard: Alt+→ (or Alt+←) goes back from any sub-screen when no dialog is open.
