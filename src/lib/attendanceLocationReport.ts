@@ -231,3 +231,39 @@ export function toExportRows(rows: readonly ShiftRow[]): Record<string, string>[
     note: r.note,
   }));
 }
+
+/** Excel limits a sheet name to 31 characters. */
+export const SHEET_NAME_MAX = 31;
+
+/**
+ * A valid, unique Excel sheet name: no [ ] : * ? / \ characters, no leading/trailing
+ * apostrophe, at most 31 characters, not "History", and not already in `used`
+ * (compared case-insensitively, as Excel does). Adds the name to `used`.
+ */
+export function excelSheetName(raw: string, used: Set<string>, fallback = "עובד"): string {
+  let base = raw.replace(/[[\]:*?/\\]/g, " ").replace(/\s+/g, " ").trim().replace(/^'+|'+$/g, "").trim();
+  if (!base || base.toLowerCase() === "history") base = fallback;
+  base = base.slice(0, SHEET_NAME_MAX).trim();
+  let name = base;
+  for (let n = 2; used.has(name.toLowerCase()); n++) {
+    const suffix = ` (${n})`;
+    name = `${base.slice(0, SHEET_NAME_MAX - suffix.length).trim()}${suffix}`;
+  }
+  used.add(name.toLowerCase());
+  return name;
+}
+
+/** Export rows split into one sheet per employee, in report order (same columns as toExportRows). */
+export function toEmployeeSheets(rows: readonly ShiftRow[]): { name: string; rows: Record<string, string>[] }[] {
+  const byEmp = new Map<string, ShiftRow[]>();
+  for (const r of rows) {
+    const list = byEmp.get(r.employee_id) ?? [];
+    list.push(r);
+    byEmp.set(r.employee_id, list);
+  }
+  const used = new Set<string>();
+  return [...byEmp.values()].map((list) => ({
+    name: excelSheetName(list[0].full_name, used),
+    rows: toExportRows(list),
+  }));
+}
