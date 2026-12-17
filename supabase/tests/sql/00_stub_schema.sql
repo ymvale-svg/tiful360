@@ -45,3 +45,7 @@ ALTER TABLE public.asset_categories ADD COLUMN domain text NOT NULL DEFAULT 'phy
 ALTER TABLE public.assets ADD COLUMN account_username text, ADD COLUMN created_at timestamptz DEFAULT now();
 CREATE TABLE public.digital_access (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), employee_id uuid NOT NULL REFERENCES public.employees(id), company_id uuid, access_type text NOT NULL, resource_path text NOT NULL, status text NOT NULL DEFAULT 'active', created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE public.alerts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), title text, related_asset_id uuid REFERENCES public.assets(id));
+ALTER TABLE public.assets ADD COLUMN license_plate text;
+CREATE FUNCTION public.is_my_employee_record(_e uuid, _u uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT EXISTS (SELECT 1 FROM public.employees WHERE id=_e AND linked_user_id=_u) $$;
+CREATE TABLE public.employee_vehicles (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), company_id uuid NOT NULL REFERENCES public.companies(id), employee_id uuid NOT NULL REFERENCES public.employees(id), license_plate text NOT NULL, notes text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE public.asset_handover_forms (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), asset_id uuid NOT NULL REFERENCES public.assets(id), company_id uuid NOT NULL, employee_id uuid NOT NULL, direction text NOT NULL DEFAULT 'handover', signed_at timestamptz, created_at timestamptz NOT NULL DEFAULT now());

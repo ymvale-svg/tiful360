@@ -48,6 +48,11 @@ export interface ResourceDef {
   payroll?: boolean;
   /** how many rows one delete may take */
   maxDelete?: number;
+  /**
+   * values the server sets on create, whatever the caller sent (the caller cannot name these columns:
+   * they are not writable). E.g. the vehicle log records that a row came from the API.
+   */
+  fixedOnCreate?: Record<string, unknown>;
 }
 
 /** Employee details that identify a person; they need the identity scope. */
@@ -248,6 +253,23 @@ export const RESOURCES: Record<string, ResourceDef> = {
     order: "license_plate",
     search: ["license_plate", "notes"],
     writable: ["employee_id", "license_plate", "notes"],
+  },
+  // Vehicle log (docs/specs/vehicle-assignments-log.md): which car was with which employee, from date to date.
+  // Mesimon asks it "who held car X on day D" to split toll / parking invoices per employee, and adds a
+  // missing assignment from there. No delete (a wrong row is voided: status). Not payroll: it is the same
+  // kind of data as employee_vehicles / assets.current_owner_id, which a read key already sees, and a
+  // payroll scope for Mesimon would also open payslips. The company, the plate (when a car is given) and
+  // the creator are set by the database, never by the caller.
+  vehicle_assignments: {
+    table: "vehicle_assignments",
+    label: "יומן רכבים",
+    company: "company_id",
+    actions: ["list", "get", "create", "update", "capabilities"],
+    order: "start_date",
+    search: ["license_plate", "notes"],
+    filters: ["id", "asset_id", "employee_vehicle_id", "employee_id", "license_plate", "kind", "start_date", "end_date", "source", "status", "updated_at"],
+    writable: ["asset_id", "employee_vehicle_id", "employee_id", "license_plate", "kind", "start_date", "end_date", "notes", "status"],
+    fixedOnCreate: { source: "api" },
   },
   vehicle_subscriptions: {
     table: "vehicle_subscriptions",
@@ -487,4 +509,19 @@ export function filterableColumns(def: ResourceDef): string[] {
   base.add(def.company);
   for (const c of def.omit ?? []) base.delete(c);
   return Array.from(base);
+}
+
+/** The row to insert on create: what the caller may write, then the server's fixed values on top. */
+export function rowForCreate(def: ResourceDef, data: Record<string, unknown>): Record<string, unknown> {
+  return { ...data, ...(def.fixedOnCreate ?? {}) };
+}
+
+/**
+ * A database error the caller may read: only messages a trigger marked for the user (HINT
+ * 'tiful360:user', in Hebrew, e.g. "the car is with … from …"). Anything else (table, column and
+ * constraint names) stays in the call log. null — keep the general message.
+ */
+export function userMessageOf(error: { message?: string; hint?: string | null } | null | undefined): string | null {
+  if (!error || error.hint !== "tiful360:user" || !error.message) return null;
+  return String(error.message).slice(0, 300);
 }

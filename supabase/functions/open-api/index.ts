@@ -14,7 +14,9 @@ import {
   filterableColumns,
   publicRow,
   resourceForScopes,
+  rowForCreate,
   scopeForAction,
+  userMessageOf,
   type ApiAction,
   type ResourceDef,
   type Scope,
@@ -44,8 +46,9 @@ class ApiError extends Error {}
  * text (table, column and constraint names) is kept in the call log, not returned.
  */
 class DbError extends ApiError {
-  constructor(message: string, readonly detail: { message?: string } | null) {
-    super(message);
+  constructor(message: string, readonly detail: { message?: string; hint?: string | null } | null) {
+    // A message a trigger wrote for the user (Hebrew, HINT 'tiful360:user') is returned as is.
+    super(userMessageOf(detail) ?? message);
   }
 }
 
@@ -350,7 +353,7 @@ Deno.serve(async (req) => {
       const data = readWritable(body, def);
       const { data: rows, error } = await user
         .from(def.table)
-        .insert({ ...data, [def.company]: companyId })
+        .insert({ ...rowForCreate(def, data), [def.company]: companyId })
         .select(def.select ?? "*");
       if (error) throw new DbError("השמירה נכשלה.", error);
       log.record_id = String((rows as unknown as Array<Record<string, unknown>> | null)?.[0]?.id ?? "");
