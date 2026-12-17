@@ -56,8 +56,10 @@ describe("navigation map", () => {
     expect(allowedTabs("settings", ["super_admin"], true).map((t) => t.key)).toContain("companies");
     // Announcement managers reach only the portal tab of settings.
     expect(allowedTabs("settings", ["secretariat"], false).map((t) => t.key)).toEqual(["portal"]);
-    // Payroll reaches assets only for vehicle subscriptions; IT gets onboarding but not the employee list.
-    expect(allowedTabs("assets", ["payroll"], false).map((t) => t.key)).toEqual(["subscriptions"]);
+    // Payroll reaches assets only for vehicle subscriptions and the vehicle log; IT gets onboarding but not the employee list.
+    expect(allowedTabs("assets", ["payroll"], false).map((t) => t.key)).toEqual(["subscriptions", "vehicle_log"]);
+    // The vehicle log is personal data on employment terms: not for HR-only, IT or plain employees.
+    for (const r of ["hr", "it_manager", "employee"] as const) expect(allowedTabs("assets", [r], false).map((t) => t.key)).not.toContain("vehicle_log");
     expect(allowedTabs("employees", ["it_manager"], false).map((t) => t.key)).toEqual(["onboarding"]);
     expect(allowedTabs("assets", ["finance"], false).map((t) => t.key)).not.toContain("categories");
   });

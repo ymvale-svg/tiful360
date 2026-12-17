@@ -23,6 +23,7 @@ import { ListSkeleton } from "@/components/feedback/StateView";
 // Merged screens: hand-over of unassigned items and vehicle subscriptions are tabs here.
 const UnassignedAssets = lazyWithReload(() => import("@/pages/UnassignedAssets"));
 const VehicleSubscriptions = lazyWithReload(() => import("@/pages/VehicleSubscriptions"));
+const VehicleLogTab = lazyWithReload(() => import("@/components/vehicles/VehicleLogTab").then((m) => ({ default: m.VehicleLogTab })));
 const LeasingTab = lazyWithReload(() => import("@/components/vehicles/LeasingTab").then((m) => ({ default: m.LeasingTab })));
 
 const assetStatusLabels: Record<string, string> = {
@@ -399,6 +400,12 @@ export default function Assets() {
       {activeTab === "subscriptions" && (
         <Suspense fallback={<ListSkeleton rows={5} />}>
           <div role="tabpanel" aria-label="רכב ומנויים"><VehicleSubscriptions /></div>
+        </Suspense>
+      )}
+
+      {activeTab === "vehicle_log" && (
+        <Suspense fallback={<ListSkeleton rows={5} />}>
+          <div role="tabpanel" aria-label="יומן רכבים"><VehicleLogTab /></div>
         </Suspense>
       )}
 
