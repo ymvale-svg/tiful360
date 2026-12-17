@@ -197,7 +197,17 @@ vehicle_assignments: {
   - **הודעות:** הודעת החפיפה של מסד הנתונים מוצגת כמו שהיא.
   - **הקוד:** הלוגיקה ב-`src/domain/vehicles/assignments.ts`, הגישה לנתונים ב-`src/services/vehicleAssignments.ts`.
   - **בדיקות:** `src/test/vehicleAssignments.test.ts`, `src/test/vehicleLogScreen.test.tsx`.
+- **סוג ותאריך בזרימת המסירה** (סעיף 3.2) — `src/components/vehicles/VehicleHandoverFields.tsx`, במסירה של נכס אחד
+  (`HandoverFlow`) ובמסירה מרובה (`MultiHandoverFlow`), כשהנכס רכב (סוג פרוטוקול "רכב" או מספר רישוי תקין):
+  - **השדות:** סוג (קבוע / זמני / חלופי, רק במסירה) ותאריך (ברירת מחדל היום, לא בעתיד, עד 90 יום אחורה; מסירה ישנה
+    יותר — בלשונית).
+  - **הכתיבה:** הטריגר על הנכס כותב כרגיל (קבוע, מהיום). רק כשהתאריך אינו היום או שהסוג אינו קבוע, המסך קורא ל-RPC
+    `set_vehicle_handover_details` (`supabase/migrations/20261217110000_vehicle_handover_details.sql`), שמזיז באותה פעולה
+    את סוף השורה הקודמת ואת תחילת החדשה (בהחזרה — את סוף השורה), עם אותה בדיקת הרשאה וחפיפה.
+  - **כשל:** המסירה כבר נשמרה ולא נכשלת; מוצגת אזהרה "יומן הרכבים לא עודכן", ומתקנים בלשונית.
+  - **ימים:** כל התאריכים בשעון ישראל (`public.israel_today()`), לא `current_date` (UTC).
+  - **בדיקות:** `supabase/tests/sql/vehicle_handover_details.sql`, `src/test/vehicleHandoverFields.test.tsx`,
+    ו-`src/test/vehicleAssignments.test.ts`.
 - **עוד לא:**
-  - השדות "סוג" ו"תאריך מסירה" בזרימת המסירה (סעיף 3.2). עד אז מתקנים בלשונית.
   - ציר הזמן בכרטיס העובד ובכרטיס הנכס.
   - ייבוא אקסל (במרכז הייבוא של v2).

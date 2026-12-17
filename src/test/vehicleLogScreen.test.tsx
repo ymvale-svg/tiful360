@@ -43,19 +43,19 @@ describe("vehicle log tab", () => {
   it("one line per car with today's holder; opening it shows the timeline", () => {
     renderTab();
     const table = screen.getByRole("table");
-    expect(within(table).getByText("12-345-67")).toBeInTheDocument();
-    expect(within(table).getByText("טויוטה קורולה")).toBeInTheDocument();
-    expect(within(table).getByText("בני לוי · קבוע")).toBeInTheDocument();
+    expect(within(table).getByText("12-345-67")).toBeTruthy();
+    expect(within(table).getByText("טויוטה קורולה")).toBeTruthy();
+    expect(within(table).getByText("בני לוי · קבוע")).toBeTruthy();
     fireEvent.click(within(table).getByRole("button", { name: /12-345-67/ }));
-    expect(screen.getByText("04.03.2025 – 10.11.2026")).toBeInTheDocument();
+    expect(screen.getByText("04.03.2025 – 10.11.2026")).toBeTruthy();
   });
 
   it("by employee; search by name", () => {
     renderTab();
     fireEvent.click(screen.getByRole("button", { name: "לפי עובד" }));
-    expect(screen.getByText("2 עובדים")).toBeInTheDocument();
+    expect(screen.getByText("2 עובדים")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("חיפוש מספר רכב או עובד"), { target: { value: "בני" } });
-    expect(screen.getByText("1 עובדים")).toBeInTheDocument();
+    expect(screen.getByText("1 עובדים")).toBeTruthy();
   });
 
   it("ending a row asks for the last day and saves only the end date", async () => {

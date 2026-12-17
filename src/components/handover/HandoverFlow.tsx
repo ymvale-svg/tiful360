@@ -37,6 +37,9 @@ import {
   buildCandidateFields, buildPlaceholderValues, DEFAULT_FIELD_KEYS, type HandoverAssetLike,
 } from "@/lib/handoverFields";
 import { buildProtocolPdf } from "@/lib/pdf/lazy";
+import { VehicleHandoverFields } from "@/components/vehicles/VehicleHandoverFields";
+import { handoverDateError, handoverDetailsNeeded, israelToday, type AssignmentKind } from "@/domain/vehicles/assignments";
+import { setHandoverDetails } from "@/services/vehicleAssignments";
 import type { ProtocolDirection, ProtocolMedia } from "@/lib/pdf/types";
 import { uploadProtocolFile, compressImage, describeUploadError } from "@/lib/protocolUpload";
 import { compressVideo, VIDEO_TARGET_BYTES } from "@/lib/videoCompress";
@@ -128,6 +131,10 @@ export function HandoverFlow({ open, onOpenChange, asset: assetProp, direction =
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const [freeText, setFreeText] = useState("");
   const [odometer, setOdometer] = useState("");
+  // Vehicle log (docs/specs/vehicle-assignments-log.md §3.2): kind and the real date of a car's handover / return
+  const today = israelToday();
+  const [vehicleKind, setVehicleKind] = useState<AssignmentKind>("permanent");
+  const [vehicleDate, setVehicleDate] = useState(today);
   const [photos, setPhotos] = useState<File[]>([]);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [odometerPhoto, setOdometerPhoto] = useState<File | null>(null);
@@ -207,6 +214,8 @@ export function HandoverFlow({ open, onOpenChange, asset: assetProp, direction =
     setSiteLocation(asset?.site_location ?? "");
     setFreeText("");
     setOdometer(asset?.current_km != null ? String(asset.current_km) : "");
+    setVehicleKind("permanent");
+    setVehicleDate(israelToday());
     setPhotos([]); setVideoFile(null); setOdometerPhoto(null); setAttachment(null);
     const defaults =
       (template?.field_defaults && template.field_defaults.length ? template.field_defaults : null) ??
@@ -247,7 +256,7 @@ export function HandoverFlow({ open, onOpenChange, asset: assetProp, direction =
         savedAt,
         label: `${asset?.asset_name ?? ""} ${asset?.asset_code ? `(${asset.asset_code})` : ""}`.trim(),
         companyId: activeCompanyId ?? null,
-        state: { step, mode, employeeId, selectedKeys, freeText, odometer, assignTarget, siteId, containerId, siteLocation },
+        state: { step, mode, employeeId, selectedKeys, freeText, odometer, assignTarget, siteId, containerId, siteLocation, vehicleKind, vehicleDate },
         photos,
         video: videoFile,
         odometerPhoto,
@@ -281,6 +290,8 @@ export function HandoverFlow({ open, onOpenChange, asset: assetProp, direction =
     if (Array.isArray(s.selectedKeys)) setSelectedKeys(s.selectedKeys);
     setFreeText(s.freeText ?? "");
     setOdometer(s.odometer ?? "");
+    if (typeof s.vehicleKind === "string") setVehicleKind(s.vehicleKind as AssignmentKind);
+    if (typeof s.vehicleDate === "string" && !handoverDateError(s.vehicleDate, israelToday())) setVehicleDate(s.vehicleDate);
     setPhotos(foundDraft.photos ?? []);
     setVideoFile(foundDraft.video ?? null);
     setOdometerPhoto(foundDraft.odometerPhoto ?? null);
@@ -425,7 +436,27 @@ export function HandoverFlow({ open, onOpenChange, asset: assetProp, direction =
     } catch (e) {
       console.warn("activity_log insert (handover) failed:", e);
     }
+    await applyVehicleLog();
   };
+
+  /** The car's kind and real date to the vehicle log. The handover itself is already saved: a failure only warns. */
+  const applyVehicleLog = async () => {
+    if (!isVehicle || !handoverDetailsNeeded({ date: vehicleDate, kind: vehicleKind, isReturn }, today)) return;
+    try {
+      await setHandoverDetails(supabase, asset!.id, vehicleDate, isReturn ? null : vehicleKind);
+      qc.invalidateQueries({ queryKey: ["vehicle-assignments"] });
+    } catch (e) {
+      toast({
+        title: isReturn ? "ההחזרה נשמרה, אבל יומן הרכבים לא עודכן" : "המסירה נשמרה, אבל יומן הרכבים לא עודכן",
+        description: `${e instanceof Error ? e.message : String(e)} — אפשר לתקן בלשונית "יומן רכבים".`,
+        variant: "destructive",
+      });
+    }
+  };
+  const vehicleFieldsInvalid = isVehicle && !!handoverDateError(vehicleDate, today);
+  const vehicleFields = isVehicle ? (
+    <VehicleHandoverFields isReturn={isReturn} kind={vehicleKind} onKindChange={setVehicleKind} date={vehicleDate} onDateChange={setVehicleDate} today={today} />
+  ) : null;
 
   const insertForm = async (values: Record<string, any>) => {
     const payload = {
@@ -738,6 +769,7 @@ export function HandoverFlow({ open, onOpenChange, asset: assetProp, direction =
                 />
               </div>
             )}
+            {!siteMode && vehicleFields}
             <div className="flex gap-2">
               <Button variant="outline" className="flex-1" onClick={close}>ביטול</Button>
               {siteMode ? (
@@ -745,7 +777,7 @@ export function HandoverFlow({ open, onOpenChange, asset: assetProp, direction =
                   {busy ? "שומר..." : "שייך לאתר"}
                 </Button>
               ) : (
-                <Button className="flex-1" disabled={busy || (!isReturn && !employeeId)} onClick={handleDirectAssign}>
+                <Button className="flex-1" disabled={busy || (!isReturn && !employeeId) || vehicleFieldsInvalid} onClick={handleDirectAssign}>
                   {busy ? "שומר..." : isReturn ? "החזר למלאי" : "שייך"}
                 </Button>
               )}
@@ -821,6 +853,7 @@ export function HandoverFlow({ open, onOpenChange, asset: assetProp, direction =
                 )}
 
                 {!siteMode && (<>
+                {vehicleFields}
                 <div>
                   <Label className="text-sm mb-2 block">פרטים שיופיעו בפרוטוקול</Label>
                   <div className="space-y-1.5 max-h-64 overflow-y-auto rounded-lg border p-2">
@@ -862,7 +895,7 @@ export function HandoverFlow({ open, onOpenChange, asset: assetProp, direction =
                       {busy ? "שומר..." : "שייך לאתר"}
                     </Button>
                   ) : (
-                    <Button className="flex-1 gap-1" disabled={!employeeId} onClick={() => setStep("media")}>
+                    <Button className="flex-1 gap-1" disabled={!employeeId || vehicleFieldsInvalid} onClick={() => setStep("media")}>
                       המשך <ChevronLeft className="w-4 h-4" />
                     </Button>
                   )}

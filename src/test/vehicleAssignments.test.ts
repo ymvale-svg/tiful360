@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  byEmployee, byVehicle, draftErrors, draftToRow, formatPlate, holdersOn, israelToday, periodText, plateDigits,
+  byEmployee, byVehicle, draftErrors, handoverDateError, handoverDetailsNeeded, HANDOVER_KINDS, draftToRow, formatPlate, holdersOn, israelToday, periodText, plateDigits,
   type AssignmentDraft, type VehicleAssignment,
 } from "@/domain/vehicles/assignments";
-import { addAssignment, errorText, updateAssignment } from "@/services/vehicleAssignments";
+import { addAssignment, errorText, setHandoverDetails, updateAssignment } from "@/services/vehicleAssignments";
 
 const row = (p: Partial<VehicleAssignment>): VehicleAssignment => ({
   id: p.id ?? Math.random().toString(36).slice(2), company_id: "c1", asset_id: "a1", employee_vehicle_id: null, license_plate: "1234567",
@@ -93,5 +93,34 @@ describe("vehicle log — service", () => {
     const { db } = fakeDb({ message: "הרכב 12-345-67 אצל אבי כהן מ-01.11.2026 ועד היום. אפשר לסיים קודם את השיוך הקיים", hint: "tiful360:user" });
     await expect(addAssignment(db, {})).rejects.toThrow("הרכב 12-345-67 אצל אבי כהן");
     expect(errorText({ message: 'conflicting key value violates exclusion constraint "vehicle_assignments_no_overlap"' })).toBe("השמירה נכשלה. נסו שוב.");
+  });
+});
+
+describe("vehicle log — the handover screen's kind and date", () => {
+  const today = "2026-12-17";
+  it("tells the log only when the day or the kind differs from what the trigger wrote", () => {
+    expect(handoverDetailsNeeded({ date: today, kind: "permanent", isReturn: false }, today)).toBe(false);
+    expect(handoverDetailsNeeded({ date: today, kind: "temporary", isReturn: false }, today)).toBe(true);
+    expect(handoverDetailsNeeded({ date: "2026-12-10", kind: "permanent", isReturn: false }, today)).toBe(true);
+    expect(handoverDetailsNeeded({ date: today, kind: "temporary", isReturn: true }, today)).toBe(false);
+    expect(handoverDetailsNeeded({ date: "2026-12-10", kind: "permanent", isReturn: true }, today)).toBe(true);
+    expect(HANDOVER_KINDS).toEqual(["permanent", "temporary", "replacement"]);
+  });
+
+  it("date: not in the future, at most 90 days back", () => {
+    expect(handoverDateError(today, today)).toBeNull();
+    expect(handoverDateError("2026-09-18", today)).toBeNull();
+    expect(handoverDateError("2026-09-17", today)).toMatch(/90/);
+    expect(handoverDateError("2026-12-18", today)).toMatch(/בעתיד/);
+    expect(handoverDateError("", today)).toMatch(/תאריך/);
+  });
+
+  it("calls the RPC with the asset, day and kind, and shows the database's Hebrew message", async () => {
+    const calls: unknown[] = [];
+    const ok = { rpc: async (name: string, args: unknown) => { calls.push([name, args]); return { data: "x", error: null }; } };
+    await setHandoverDetails(ok as never, "a1", "2026-12-10", "temporary");
+    expect(calls).toEqual([["set_vehicle_handover_details", { _asset_id: "a1", _date: "2026-12-10", _kind: "temporary" }]]);
+    const bad = { rpc: async () => ({ data: null, error: { message: "הרכב כבר אצל עובד אחר ב-10.12.2026", hint: "tiful360:user", code: "P0001" } }) };
+    await expect(setHandoverDetails(bad as never, "a1", "2026-12-10", null)).rejects.toThrow(/כבר אצל עובד אחר/);
   });
 });

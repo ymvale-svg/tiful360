@@ -25,6 +25,7 @@ MIGRATIONS=(
   supabase/migrations/20261110300000_system_access_onboarding_link_and_legacy_import.sql
   supabase/migrations/20261110310000_remove_digital_access_and_tree_scan.sql
   supabase/migrations/20261217100000_vehicle_assignments_log.sql
+  supabase/migrations/20261217110000_vehicle_handover_details.sql
 )
 for test in supabase/tests/sql/*.sql; do
   [[ "$(basename "$test")" == 00_* ]] && continue

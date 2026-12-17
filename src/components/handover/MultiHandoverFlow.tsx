@@ -27,6 +27,9 @@ import {
 } from "@/hooks/useProtocolTemplates";
 import { buildPlaceholderValues } from "@/lib/handoverFields";
 import { buildProtocolPdf } from "@/lib/pdf/lazy";
+import { VehicleHandoverFields } from "@/components/vehicles/VehicleHandoverFields";
+import { handoverDateError, handoverDetailsNeeded, israelToday, plateDigits, type AssignmentKind } from "@/domain/vehicles/assignments";
+import { setHandoverDetails } from "@/services/vehicleAssignments";
 import type { ProtocolMedia } from "@/lib/pdf/types";
 import { uploadProtocolFile, compressImage, describeUploadError } from "@/lib/protocolUpload";
 import { getDomain, type DomainKey } from "@/lib/assetDomains";
@@ -52,6 +55,7 @@ export interface MultiAssetLike {
   license_expires_at?: string | null;
   password_expires_at?: string | null;
   custom_fields?: any;
+  license_plate?: string | null;
   asset_categories?: {
     category_name?: string | null;
     protocol_type?: string | null;
@@ -103,6 +107,10 @@ export function MultiHandoverFlow({ open, onOpenChange, assets, onAssigned, defa
   const [mode, setMode] = useState<Mode>("on_site");
   const [employeeId, setEmployeeId] = useState("");
   const [freeText, setFreeText] = useState("");
+  // Vehicle log (docs/specs/vehicle-assignments-log.md §3.2): one kind and date for the cars in this handover
+  const today = israelToday();
+  const [vehicleKind, setVehicleKind] = useState<AssignmentKind>("permanent");
+  const [vehicleDate, setVehicleDate] = useState(today);
   const [photos, setPhotos] = useState<File[]>([]);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [attachment, setAttachment] = useState<File | null>(null);
@@ -156,6 +164,8 @@ export function MultiHandoverFlow({ open, onOpenChange, assets, onAssigned, defa
     setMode("on_site");
     setEmployeeId(defaultEmployeeId ?? "");
     setFreeText("");
+    setVehicleKind("permanent");
+    setVehicleDate(israelToday());
     setPhotos([]); setVideoFile(null); setAttachment(null);
     setVideoProgress(null); setDraftSavedAt(null);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- reset only when the dialog opens
@@ -187,7 +197,7 @@ export function MultiHandoverFlow({ open, onOpenChange, assets, onAssigned, defa
         savedAt,
         label: assets.map((a) => a.asset_name ?? "").filter(Boolean).join(", "),
         companyId: activeCompanyId ?? null,
-        state: { step, mode, employeeId, freeText },
+        state: { step, mode, employeeId, freeText, vehicleKind, vehicleDate },
         photos,
         video: videoFile,
       });
@@ -212,6 +222,8 @@ export function MultiHandoverFlow({ open, onOpenChange, assets, onAssigned, defa
     setMode((s.mode as Mode) ?? "on_site");
     if (s.employeeId) setEmployeeId(s.employeeId);
     setFreeText(s.freeText ?? "");
+    if (typeof s.vehicleKind === "string") setVehicleKind(s.vehicleKind as AssignmentKind);
+    if (typeof s.vehicleDate === "string" && !handoverDateError(s.vehicleDate, israelToday())) setVehicleDate(s.vehicleDate);
     setPhotos(foundDraft.photos ?? []);
     setVideoFile(foundDraft.video ?? null);
     setFoundDraft(null);
@@ -337,7 +349,24 @@ export function MultiHandoverFlow({ open, onOpenChange, assets, onAssigned, defa
     } catch (e) {
       console.warn("activity_log insert (multi handover) failed:", e);
     }
+    await applyVehicleLog();
   };
+
+  /** The cars' kind and real date to the vehicle log. The handover is already saved: a failure only warns. */
+  const vehicles = assets.filter((a) => a.asset_categories?.protocol_type === "vehicle" || !!plateDigits(a.license_plate));
+  const applyVehicleLog = async () => {
+    if (!vehicles.length || !handoverDetailsNeeded({ date: vehicleDate, kind: vehicleKind, isReturn: false }, today)) return;
+    const failed: string[] = [];
+    for (const a of vehicles) {
+      try { await setHandoverDetails(supabase, a.id, vehicleDate, vehicleKind); }
+      catch (e) { failed.push(`${a.asset_name ?? a.asset_code ?? ""}: ${e instanceof Error ? e.message : String(e)}`); }
+    }
+    qc.invalidateQueries({ queryKey: ["vehicle-assignments"] });
+    if (failed.length) {
+      toast({ title: "המסירה נשמרה, אבל יומן הרכבים לא עודכן", description: `${failed.join(" · ")} — אפשר לתקן בלשונית "יומן רכבים".`, variant: "destructive" });
+    }
+  };
+  const vehicleFieldsInvalid = vehicles.length > 0 && !!handoverDateError(vehicleDate, today);
 
   const insertForms = async (values: Record<string, any>, media: ProtocolMedia[]) => {
     const baseSnapshot = {
@@ -630,6 +659,10 @@ export function MultiHandoverFlow({ open, onOpenChange, assets, onAssigned, defa
               </div>
             </div>
 
+            {vehicles.length > 0 && (
+              <VehicleHandoverFields isReturn={false} kind={vehicleKind} onKindChange={setVehicleKind} date={vehicleDate} onDateChange={setVehicleDate} today={today} />
+            )}
+
             <div>
               <Label htmlFor="multihando-f1" className="text-sm mb-1.5 block">הערות</Label>
               <Textarea id="multihando-f1" value={freeText} onChange={(e) => setFreeText(e.target.value)} rows={3} dir="rtl" />
@@ -649,7 +682,7 @@ export function MultiHandoverFlow({ open, onOpenChange, assets, onAssigned, defa
 
             <div className="flex gap-2 pt-1">
               <Button variant="outline" className="flex-1" onClick={requestClose}>ביטול</Button>
-              <Button className="flex-1 gap-1" disabled={!employeeId} onClick={() => setStep(isPhysical ? "media" : "sign")}>
+              <Button className="flex-1 gap-1" disabled={!employeeId || vehicleFieldsInvalid} onClick={() => setStep(isPhysical ? "media" : "sign")}>
                 המשך <ChevronLeft className="w-4 h-4" />
               </Button>
             </div>

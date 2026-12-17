@@ -15,6 +15,13 @@
 
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
+-- The log's days are Israeli days (a handover at 01:00 belongs to that Israeli day, not to UTC's yesterday).
+CREATE OR REPLACE FUNCTION public.israel_today()
+RETURNS date
+LANGUAGE sql
+STABLE
+AS $$ SELECT (now() AT TIME ZONE 'Asia/Jerusalem')::date $$;
+
 CREATE OR REPLACE FUNCTION public.plate_digits(_plate text)
 RETURNS text
 LANGUAGE sql
@@ -214,14 +221,14 @@ BEGIN
   -- acting for the handover: whoever hands the car over (an IT manager too) may close and open the rows
   PERFORM set_config('tiful360.vehicle_log_system', 'on', true);
   UPDATE public.vehicle_assignments
-     SET end_date = GREATEST(start_date, current_date)
+     SET end_date = GREATEST(start_date, public.israel_today())
    WHERE asset_id = NEW.id AND status = 'active' AND end_date IS NULL;
   IF NEW.current_owner_id IS NOT NULL THEN
     -- The handover itself never fails because of the log: a clash (say, a temporary car typed in for the
     -- same days) is left for a person, with a note in the activity log.
     BEGIN
       INSERT INTO public.vehicle_assignments (asset_id, license_plate, employee_id, kind, start_date, source)
-      VALUES (NEW.id, _plate, NEW.current_owner_id, 'permanent', current_date, 'handover');
+      VALUES (NEW.id, _plate, NEW.current_owner_id, 'permanent', public.israel_today(), 'handover');
     EXCEPTION WHEN others THEN
       INSERT INTO public.activity_log (employee_id, company_id, action, details, entity_type, entity_id, performed_by)
       VALUES (NEW.current_owner_id, NEW.company_id, 'יומן רכבים — לא נרשם', SQLERRM, 'asset', NEW.id, auth.uid());
@@ -273,7 +280,7 @@ AS $$
 BEGIN
   PERFORM set_config('tiful360.vehicle_log_system', 'on', true);
   IF TG_OP = 'DELETE' THEN
-    UPDATE public.vehicle_assignments SET end_date = GREATEST(start_date, current_date)
+    UPDATE public.vehicle_assignments SET end_date = GREATEST(start_date, public.israel_today())
      WHERE employee_vehicle_id = OLD.id AND status = 'active' AND end_date IS NULL;
     PERFORM set_config('tiful360.vehicle_log_system', '', true);
     RETURN OLD;
@@ -281,7 +288,7 @@ BEGIN
   IF public.plate_digits(NEW.license_plate) IS NOT NULL THEN
     BEGIN
       INSERT INTO public.vehicle_assignments (employee_vehicle_id, license_plate, employee_id, kind, start_date, source)
-      VALUES (NEW.id, NEW.license_plate, NEW.employee_id, 'private', current_date, 'handover');
+      VALUES (NEW.id, NEW.license_plate, NEW.employee_id, 'private', public.israel_today(), 'handover');
     EXCEPTION WHEN others THEN
       INSERT INTO public.activity_log (employee_id, company_id, action, details, entity_type, entity_id, performed_by)
       VALUES (NEW.employee_id, NEW.company_id, 'יומן רכבים — לא נרשם', SQLERRM, 'employee_vehicle', NEW.id, auth.uid());
@@ -326,7 +333,7 @@ USING (public.vehicle_log_manager(company_id)) WITH CHECK (public.vehicle_log_ma
 ALTER TABLE public.vehicle_assignments DISABLE TRIGGER vehicle_assignments_audit;
 INSERT INTO public.vehicle_assignments (asset_id, license_plate, employee_id, kind, start_date, start_unknown, handover_form_id, source)
 SELECT a.id, public.plate_digits(a.license_plate), a.current_owner_id, 'permanent',
-       COALESCE(f.signed_at::date, r.delivered_at::date, current_date),
+       COALESCE(f.signed_at::date, r.delivered_at::date, public.israel_today()),
        f.signed_at IS NULL AND r.delivered_at IS NULL, f.id, 'backfill'
 FROM public.assets a
 JOIN public.employees e ON e.id = a.current_owner_id AND e.company_id = a.company_id

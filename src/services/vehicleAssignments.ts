@@ -42,3 +42,18 @@ export async function updateAssignment(
   const { error } = await db.from("vehicle_assignments").update(clean).eq("id", id);
   fail(error);
 }
+
+/**
+ * After a handover or return of a car: its real date and, for a handover, the kind. Moves the rows the
+ * asset trigger wrote for today (previous holder's end + new holder's start together). Throws with the
+ * database's Hebrew message.
+ */
+export async function setHandoverDetails(
+  db: Pick<SupabaseClient, "rpc">,
+  assetId: string,
+  date: string,
+  kind: VehicleAssignment["kind"] | null,
+): Promise<void> {
+  const { error } = await db.rpc("set_vehicle_handover_details" as never, { _asset_id: assetId, _date: date, _kind: kind } as never);
+  fail(error);
+}

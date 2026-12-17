@@ -164,3 +164,23 @@ export function draftToRow(d: AssignmentDraft): Record<string, unknown> {
     notes: d.notes.trim() || null,
   };
 }
+
+/** Kinds a handover may set (a private car is never handed over). */
+export const HANDOVER_KINDS: AssignmentKind[] = ["permanent", "temporary", "replacement"];
+
+/**
+ * Whether the handover screen must tell the log anything beyond what the asset trigger wrote (a
+ * permanent car from today): only a different day or, on a handover, a different kind.
+ */
+export function handoverDetailsNeeded(d: { date: string; kind: AssignmentKind; isReturn: boolean }, today: string): boolean {
+  return d.date !== today || (!d.isReturn && d.kind !== "permanent");
+}
+
+/** The date field's error: none in the future, at most 90 days back (the database checks the same). */
+export function handoverDateError(date: string, today: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "בחרו תאריך";
+  if (date > today) return "התאריך לא יכול להיות בעתיד";
+  const back = (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86400000;
+  if (back > 90) return "עד 90 יום אחורה. מסירה ישנה יותר — בלשונית \"יומן רכבים\"";
+  return null;
+}

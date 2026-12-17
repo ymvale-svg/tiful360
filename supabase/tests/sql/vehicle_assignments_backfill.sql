@@ -23,7 +23,7 @@ CREATE OR REPLACE FUNCTION pg_temp.check(_ok boolean, _what text) RETURNS void L
 BEGIN IF _ok IS NOT TRUE THEN RAISE EXCEPTION 'FAIL: %', _what; END IF; END $$;
 SELECT pg_temp.check((SELECT start_date = '2025-03-04' AND NOT start_unknown AND handover_form_id IS NOT NULL FROM vehicle_assignments WHERE license_plate = '1111111'), 'from the protocol to that employee');
 SELECT pg_temp.check((SELECT start_date = '2024-07-15' AND NOT start_unknown FROM vehicle_assignments WHERE license_plate = '2222222'), 'from the leasing delivery');
-SELECT pg_temp.check((SELECT start_date = current_date AND start_unknown FROM vehicle_assignments WHERE license_plate = '3333333'), 'unknown start');
+SELECT pg_temp.check((SELECT start_date = israel_today() AND start_unknown FROM vehicle_assignments WHERE license_plate = '3333333'), 'unknown start');
 SELECT pg_temp.check((SELECT count(*) FROM vehicle_assignments WHERE license_plate = '4444444') = 0, 'duplicate plate left for a person');
 SELECT pg_temp.check((SELECT kind = 'private' AND start_date = '2025-09-01' AND start_unknown AND source = 'backfill' FROM vehicle_assignments WHERE license_plate = '5555555'), 'private from creation');
 SELECT pg_temp.check((SELECT count(*) FROM activity_log) = 0, 'backfill is not logged row by row');
