@@ -4,6 +4,9 @@ import {
   placeLabel,
   punchIdsMissingAddress,
   toExportRows,
+  toEmployeeSheets,
+  excelSheetName,
+  SHEET_NAME_MAX,
   NOTE,
   type ReportPunch,
 } from "@/lib/attendanceLocationReport";
@@ -162,5 +165,51 @@ describe("punchIdsMissingAddress / toExportRows", () => {
       out_time: "17:05",
       duration: "9:05",
     });
+  });
+});
+
+describe("per-employee Excel sheets", () => {
+  it("makes one sheet per employee with that employee's rows and the regular export columns", () => {
+    const punches = [
+      punch("2026-11-01T06:00:00Z", "in"),
+      punch("2026-11-01T14:00:00Z", "out"),
+      punch("2026-11-02T06:00:00Z", "in"),
+      punch("2026-11-02T14:00:00Z", "out"),
+      punch("2026-11-01T07:00:00Z", "in", { employee_id: "e2", full_name: "אבי כהן" }),
+      punch("2026-11-01T15:00:00Z", "out", { employee_id: "e2", full_name: "אבי כהן" }),
+    ];
+    const rows = buildShiftRows(punches, "2026-11-01", "2026-11-30", new Date("2026-12-01T00:00:00Z"));
+    const sheets = toEmployeeSheets(rows);
+    expect(sheets.map((s) => s.name)).toEqual(["אבי כהן", "ישראל ישראלי"]);
+    expect(sheets[0].rows).toHaveLength(1);
+    expect(sheets[1].rows).toHaveLength(2);
+    expect(sheets[1].rows.every((r) => r.full_name === "ישראל ישראלי")).toBe(true);
+    expect(sheets.flatMap((s) => s.rows)).toEqual(toExportRows(rows));
+  });
+
+  it("keeps sheet names unique when two employees share a name", () => {
+    const punches = [
+      punch("2026-11-01T06:00:00Z", "in", { employee_id: "a" }),
+      punch("2026-11-01T06:00:00Z", "in", { employee_id: "b" }),
+    ];
+    const rows = buildShiftRows(punches, "2026-11-01", "2026-11-30", new Date("2026-12-01T00:00:00Z"));
+    expect(toEmployeeSheets(rows).map((s) => s.name)).toEqual(["ישראל ישראלי", "ישראל ישראלי (2)"]);
+  });
+
+  it("produces names Excel accepts", () => {
+    const used = new Set<string>();
+    const long = "א".repeat(40);
+    const a = excelSheetName(long, used);
+    const b = excelSheetName(long, used);
+    expect(a.length).toBe(SHEET_NAME_MAX);
+    expect(b.length).toBeLessThanOrEqual(SHEET_NAME_MAX);
+    expect(b.endsWith("(2)")).toBe(true);
+    expect(a).not.toBe(b);
+    const bad = excelSheetName("a[b]c:d*e?f/g\\h", used);
+    expect(bad).not.toMatch(/[[\]:*?/\\]/);
+    expect(excelSheetName("", used)).toBe("עובד");
+    expect(excelSheetName("History", used)).toBe("עובד (2)");
+    expect(excelSheetName("'x'", used)).toBe("x");
+    expect(excelSheetName("X", used)).toBe("X (2)");
   });
 });

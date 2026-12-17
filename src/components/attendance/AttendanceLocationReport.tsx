@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileSpreadsheet, MapPin, MapPinned, Users } from "lucide-react";
+import { FileSpreadsheet, MapPin, MapPinned, Sheet, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DateInput } from "@/components/ui/date-input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -21,12 +21,13 @@ import {
   formatMinutes,
   hebrewWeekday,
   punchIdsMissingAddress,
+  toEmployeeSheets,
   toExportRows,
   type PunchPlace,
   type ShiftRow,
 } from "@/lib/attendanceLocationReport";
 import { ilDate } from "@/lib/michpalExport";
-import { exportToExcel } from "@/lib/exportExcel";
+import { exportSheetsToExcel, exportToExcel } from "@/lib/exportExcel";
 import { cn } from "@/lib/utils";
 
 const MAX_DAYS = 93;
@@ -140,13 +141,18 @@ export function AttendanceLocationReport() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, to, isLoading, isFetching, missingIds]);
 
-  const handleExport = async () => {
+  const handleExport = async (perEmployee = false) => {
     if (missingIds.length && !resolving && canAutoResolve()) await resolveMissing(missingIds);
     const fresh = (await refetch()).data ?? punches;
     const all = buildShiftRows(fresh, from, to);
     const out = employeeId === ALL ? all : all.filter((r) => r.employee_id === employeeId);
     const who = employeeId === ALL ? "" : `-${employeeOptions.find((o) => o.value === employeeId)?.label ?? ""}`;
-    await exportToExcel(toExportRows(out), EXPORT_HEADERS, `דוח-מיקומים${who}-${formatDay(from).replace(/\//g, "-")}-עד-${formatDay(to).replace(/\//g, "-")}`);
+    const range = `${formatDay(from).replace(/\//g, "-")}-עד-${formatDay(to).replace(/\//g, "-")}`;
+    if (perEmployee) {
+      await exportSheetsToExcel(toEmployeeSheets(out), EXPORT_HEADERS, `דוח-מיקומים-לפי-עובד${who}-${range}`);
+    } else {
+      await exportToExcel(toExportRows(out), EXPORT_HEADERS, `דוח-מיקומים${who}-${range}`);
+    }
   };
 
   return (
@@ -173,7 +179,10 @@ export function AttendanceLocationReport() {
               <MapPinned aria-hidden="true" /> השלמת כתובות ({missingIds.length})
             </Button>
           )}
-          <Button onClick={handleExport} disabled={!!rangeError || rows.length === 0 || resolving}>
+          <Button variant="outline" onClick={() => handleExport(true)} disabled={!!rangeError || rows.length === 0 || resolving}>
+            <Sheet aria-hidden="true" /> ייצוא – לשונית לכל עובד
+          </Button>
+          <Button onClick={() => handleExport()} disabled={!!rangeError || rows.length === 0 || resolving}>
             <FileSpreadsheet aria-hidden="true" /> ייצוא לאקסל
           </Button>
         </div>
