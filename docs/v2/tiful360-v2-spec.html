@@ -1,0 +1,1119 @@
+<title>תפעול 360 — אפיון מחדש</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=IBM+Plex+Sans+Hebrew:wght@500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column (max 1080px), sticky section nav, mockups in framed "devices" that scroll sideways on their own when narrow */
+:root{
+  --bg:#F5F6F8; --surface:#FFFFFF; --sunk:#ECEFF3; --ink:#17202D; --muted:#566273; --line:#DCE1E8;
+  --brand:#1D4E89; --brand-soft:#E3ECF7; --accent:#C2410C; --accent-soft:#FBE9DF;
+  --ok:#2F7D3A; --ok-soft:#E3F2E5; --warn:#9A6100; --warn-soft:#FBF0D9; --bad:#B42323; --bad-soft:#F9E1E1;
+  --side:#14202F; --side-ink:#C9D3E0; --side-active:#24364C;
+  --f-head:"IBM Plex Sans Hebrew","Heebo",system-ui,sans-serif; --f-body:"Heebo",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E131A; --surface:#161D27; --sunk:#1D2632; --ink:#E5EAF1; --muted:#9BA7B6; --line:#2A3542;
+  --brand:#78ADEF; --brand-soft:#1A2B40; --accent:#FF8F5A; --accent-soft:#3A2218;
+  --ok:#6BCB77; --ok-soft:#183020; --warn:#E9B65A; --warn-soft:#332710; --bad:#FF7B7B; --bad-soft:#3A1A1C;
+  --side:#0A0F15; --side-ink:#B6C2D1; --side-active:#1C2A3B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E131A; --surface:#161D27; --sunk:#1D2632; --ink:#E5EAF1; --muted:#9BA7B6; --line:#2A3542;
+  --brand:#78ADEF; --brand-soft:#1A2B40; --accent:#FF8F5A; --accent-soft:#3A2218;
+  --ok:#6BCB77; --ok-soft:#183020; --warn:#E9B65A; --warn-soft:#332710; --bad:#FF7B7B; --bad-soft:#3A1A1C;
+  --side:#0A0F15; --side-ink:#B6C2D1; --side-active:#1C2A3B; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;direction:rtl}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+h1,h2,h3,h4{font-family:var(--f-head);line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.5vw,40px);font-weight:700}
+h2{font-size:26px;font-weight:700;margin-bottom:6px}
+h3{font-size:19px;font-weight:600}
+h4{font-size:15px;font-weight:600}
+p{margin:0}
+.lead{color:var(--muted);max-width:68ch}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* top */
+header.top{padding-block:40px 24px;display:grid;gap:12px}
+.eyebrow{font-size:13px;letter-spacing:.04em;color:var(--accent);font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:14px}
+nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)))}
+nav.toc .in{display:flex;gap:4px;overflow-x:auto;padding:8px max(16px,env(safe-area-inset-right,0px));scrollbar-width:thin}
+nav.toc a{flex:none;text-decoration:none;color:var(--muted);font-size:14px;padding:6px 10px;border-radius:6px;white-space:nowrap}
+nav.toc a:hover{background:var(--sunk);color:var(--ink)}
+section{padding-top:48px;display:grid;gap:18px;scroll-margin-top:56px}
+.sec-head{display:grid;gap:6px;border-top:2px solid var(--ink);padding-top:14px}
+.sec-no{font-family:var(--f-mono);color:var(--accent);font-size:13px}
+
+/* blocks */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.card p,.card li{font-size:15px}
+.card ul{margin:0;padding-inline-start:18px;display:grid;gap:3px}
+.kicker{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.03em}
+.callout{border-inline-start:4px solid var(--accent);background:var(--accent-soft);padding:14px 16px;border-radius:0 8px 8px 0;display:grid;gap:6px}
+.callout.info{border-color:var(--brand);background:var(--brand-soft)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-family:var(--f-head);font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13px;background:var(--sunk);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500;padding:1px 8px;border-radius:999px;white-space:nowrap;line-height:1.7}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.c-ok{background:var(--ok-soft);color:var(--ok)} .c-warn{background:var(--warn-soft);color:var(--warn)} .c-bad{background:var(--bad-soft);color:var(--bad)} .c-info{background:var(--brand-soft);color:var(--brand)} .c-mute{background:var(--sunk);color:var(--muted)}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--muted);white-space:nowrap}
+
+/* app map */
+.appmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.app{border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start;border:1px solid var(--line);background:var(--surface)}
+.app.a1{border-top:4px solid var(--brand)} .app.a2{border-top:4px solid var(--accent)} .app.a3{border-top:4px solid var(--ok)} .app.a4{border-top:4px solid var(--muted)}
+.app .who{font-size:13px;color:var(--muted)}
+.mods{display:flex;flex-wrap:wrap;gap:6px}
+
+/* module list */
+.mod{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;min-width:0}
+.mod-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mod-id{font-family:var(--f-mono);font-size:13px;color:var(--accent)}
+.mod .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.mod .cols h4{margin-bottom:4px;color:var(--muted);font-size:13px;letter-spacing:.02em}
+.mod ul{margin:0;padding-inline-start:18px;display:grid;gap:3px;font-size:15px}
+.ents{display:flex;flex-wrap:wrap;gap:6px}
+.ent{font-family:var(--f-mono);font-size:12.5px;background:var(--sunk);border-radius:4px;padding:1px 7px}
+
+/* mockups */
+.shot{display:grid;gap:8px;min-width:0}
+.shot figcaption{font-size:14px;color:var(--muted)}
+.shot figcaption b{color:var(--ink);font-family:var(--f-head);font-weight:600}
+figure{margin:0}
+.scroller{overflow-x:auto;padding-bottom:4px}
+.desk{min-width:780px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);display:grid;grid-template-columns:168px 1fr;font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.desk .sb{background:var(--side);color:var(--side-ink);padding:12px 8px;display:grid;gap:2px;align-content:start}
+.desk .sb .logo{font-family:var(--f-head);font-weight:700;color:#fff;padding:4px 8px 10px;font-size:14px}
+.desk .sb .grp{font-size:10.5px;opacity:.6;padding:8px 8px 2px;letter-spacing:.05em}
+.desk .sb .it{padding:5px 8px;border-radius:6px}
+.desk .sb .it.on{background:var(--side-active);color:#fff}
+.desk .main{padding:14px;display:grid;gap:10px;align-content:start;min-width:0}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar .t{font-family:var(--f-head);font-weight:700;font-size:17px;margin-inline-end:auto}
+.btn{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:4px 10px;font-size:12.5px;white-space:nowrap}
+.btn.p{background:var(--brand);border-color:var(--brand);color:var(--surface)}
+.btn.a{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.search{flex:1;min-width:140px;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:4px 10px;color:var(--muted)}
+.pane{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+.pane h5{margin:0 0 6px;font-size:12.5px;font-family:var(--f-head);font-weight:600}
+.mini td,.mini th{padding:5px 8px;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kpi b{font-family:var(--f-head);font-size:22px;display:block;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:11.5px}
+.kpi.alert{border-inline-start:3px solid var(--bad)}
+.kpi.w{border-inline-start:3px solid var(--warn)}
+.split{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.split3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0}
+.sev{width:3px;align-self:stretch;border-radius:2px;background:var(--line)}
+.sev.bad{background:var(--bad)} .sev.warn{background:var(--warn)} .sev.ok{background:var(--ok)}
+.sub{color:var(--muted);font-size:11.5px}
+.qr{width:64px;height:64px;background:
+  conic-gradient(from 90deg at 30% 30%,var(--ink) 25%,transparent 0) 0 0/16px 16px,
+  linear-gradient(var(--surface),var(--surface));border:4px solid var(--ink);border-radius:4px;flex:none}
+.timeline{display:grid;gap:0;border-inline-start:2px solid var(--line);margin-inline-start:6px;padding-inline-start:12px}
+.timeline div{position:relative;padding:3px 0;font-size:12px}
+.timeline div::before{content:"";position:absolute;right:-17px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--brand)}
+.tabs{display:flex;gap:14px;border-bottom:1px solid var(--line);font-size:12.5px}
+.tabs span{padding:4px 0;color:var(--muted)}
+.tabs span.on{color:var(--ink);border-bottom:2px solid var(--brand);font-weight:500}
+.kan{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.col{background:var(--sunk);border-radius:8px;padding:8px;display:grid;gap:6px;align-content:start}
+.col h6{margin:0;font-size:12px;font-family:var(--f-head);display:flex;justify-content:space-between}
+.tk{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px;font-size:12px;display:grid;gap:3px}
+.steps{display:flex;gap:0;align-items:flex-start}
+.step{flex:1;display:grid;justify-items:center;gap:4px;text-align:center;font-size:11.5px;position:relative}
+.step i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;z-index:1}
+.step.done i{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.step.now i{border-color:var(--brand);color:var(--brand)}
+.step:not(:last-child)::after{content:"";position:absolute;top:11px;left:-50%;width:100%;height:2px;background:var(--line)}
+.step.done:not(:last-child)::after{background:var(--ok)}
+.matrix td{text-align:center;padding:4px 6px;font-size:11.5px}
+.matrix td:first-child{text-align:right}
+.lv{display:inline-block;min-width:26px;border-radius:4px;padding:0 4px;font-size:11px}
+.lv.r{background:var(--brand-soft);color:var(--brand)} .lv.w{background:var(--ok-soft);color:var(--ok)} .lv.a{background:var(--accent-soft);color:var(--accent)} .lv.p{background:var(--warn-soft);color:var(--warn)}
+.cams{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cam{aspect-ratio:16/9;border-radius:6px;background:linear-gradient(160deg,#2b3644,#151b23);position:relative;overflow:hidden;color:#dfe6ee;font-size:11px}
+.cam span{position:absolute;bottom:4px;right:6px}
+.cam em{position:absolute;top:4px;left:6px;font-style:normal;font-size:10px;background:#c92a2a;color:#fff;border-radius:3px;padding:0 4px}
+.cam.off{background:repeating-linear-gradient(45deg,#2a2f36 0 6px,#23272d 6px 12px)}
+.floor{position:relative;height:210px;border:2px solid var(--ink);border-radius:4px;background:var(--surface)}
+.room{position:absolute;border:1.5px solid var(--muted);border-radius:3px;padding:4px;font-size:11px;display:grid;align-content:space-between}
+.room.lit{background:color-mix(in srgb,var(--warn) 22%,transparent);border-color:var(--warn)}
+.sw{display:inline-block;width:28px;height:16px;border-radius:999px;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--surface)}
+.sw.on{background:var(--ok)} .sw.on::after{right:14px}
+.sched{display:grid;grid-template-columns:70px repeat(24,1fr);gap:1px;font-size:10px;align-items:center}
+.sched .h{color:var(--muted);text-align:center}
+.sched .c{height:12px;background:var(--sunk)}
+.sched .c.on{background:var(--ok)}
+.sched .c.auto{background:color-mix(in srgb,var(--ok) 45%,transparent)}
+.wiz{display:grid;grid-template-columns:180px 1fr;gap:12px}
+.wsteps{display:grid;gap:4px;align-content:start;font-size:12px}
+.wsteps div{padding:5px 8px;border-radius:6px;color:var(--muted)}
+.wsteps div.on{background:var(--brand-soft);color:var(--brand);font-weight:500}
+.wsteps div.done{color:var(--ok)}
+.field{display:grid;gap:2px;font-size:12px}
+.field .in{border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--surface)}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opt{border:1px solid var(--line);border-radius:7px;padding:7px;font-size:12px;background:var(--surface)}
+.opt.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.map-row{display:grid;grid-template-columns:1fr 20px 1fr 90px;gap:6px;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+
+/* phones */
+.phones{display:flex;gap:18px;overflow-x:auto;padding-bottom:6px}
+.phone{flex:none;width:262px;border:9px solid #1b222c;border-radius:30px;background:var(--bg);overflow:hidden;font-size:12.5px;display:grid;grid-template-rows:auto 1fr auto;height:520px}
+.ph-top{padding:12px 14px 8px;background:var(--surface);border-bottom:1px solid var(--line);display:grid;gap:2px}
+.ph-top b{font-family:var(--f-head);font-size:15px}
+.ph-body{padding:10px;display:grid;gap:8px;align-content:start;overflow:hidden}
+.ph-nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--surface);font-size:10.5px;text-align:center}
+.ph-nav span{padding:8px 0 10px;color:var(--muted)}
+.ph-nav span.on{color:var(--brand);font-weight:700}
+.big-btn{border-radius:10px;padding:12px;text-align:center;font-weight:700;font-family:var(--f-head);font-size:15px;background:var(--brand);color:var(--surface)}
+.big-btn.ok{background:var(--ok)}
+.big-btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:grid;gap:3px}
+.viewfinder{height:170px;border-radius:12px;background:linear-gradient(160deg,#28323f,#10151b);position:relative}
+.viewfinder::after{content:"";position:absolute;inset:40px 50px;border:2px solid #fff;border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+.viewfinder span{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#fff;font-size:11px;z-index:1}
+.car{height:120px;border:1px dashed var(--line);border-radius:10px;position:relative;background:var(--surface)}
+.car svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+.dmg{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--bad);color:#fff;font-size:10px;display:grid;place-items:center;font-weight:700}
+.fuel{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.fuel i{height:10px;border-radius:2px;background:var(--line)}
+.fuel i.f{background:var(--ok)}
+.chat{display:grid;gap:6px}
+.bub{max-width:86%;padding:6px 9px;border-radius:10px;font-size:12px;line-height:1.45}
+.bub.me{background:#d9fdd3;color:#111;justify-self:start}
+.bub.bot{background:var(--surface);border:1px solid var(--line);justify-self:end}
+.wbtn{display:grid;gap:3px;justify-self:end;width:86%}
+.wbtn span{text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px;color:#0a7cff;font-size:12px}
+.wa .ph-top{background:#075e54;color:#fff;border:0}
+.wa .ph-body{background:color-mix(in srgb,#e5ddd5 70%,var(--bg))}
+
+/* arch diagram */
+.arch{min-width:760px;display:grid;gap:10px;font-size:13px}
+.layer{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:stretch}
+.layer .lab{font-family:var(--f-head);font-weight:600;display:flex;align-items:center;color:var(--muted)}
+.boxes{display:flex;gap:8px;flex-wrap:wrap}
+.bx{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;display:grid;gap:2px;min-width:120px;flex:1}
+.bx b{font-family:var(--f-head);font-weight:600}
+.bx.hl{border-color:var(--brand);background:var(--brand-soft)}
+.bx.ac{border-color:var(--accent);background:var(--accent-soft)}
+.phase{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.phase:last-child{border-bottom:0}
+.phase .n{font-family:var(--f-head);font-size:30px;font-weight:700;color:var(--accent);line-height:1}
+.phase .n small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:4px}
+.qs{display:grid;gap:10px;counter-reset:q}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px}
+.q b{font-family:var(--f-head)}
+.q .rec{font-size:14px;color:var(--muted)}
+@media (max-width:640px){.layer{grid-template-columns:1fr}.phase{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">אפיון מחדש · הצעה לאישור · אין עדיין קוד</div>
+  <h1>תפעול 360 — המערכת של מחלקת תפעול ולוגיסטיקה</h1>
+  <p class="lead">בניה מחדש מאפס: מודל נתונים, מסכים, ארכיטקטורה, בדיקות והעברת הנתונים מ-Lovable. מבוסס על מעבר מלא על הקוד הקיים (28 מסכים, 78 טבלאות, 38 פונקציות שרת, 177 מיגרציות). העיצוב הקודם לא נלקח בחשבון.</p>
+  <div class="meta"><span>19.11.2026</span><span>רכיבי בסיס: shadcn + 21st.dev</span><span>RTL · עברית · מובייל + דסקטופ</span></div>
+</header>
+
+<nav class="toc" aria-label="פרקים"><div class="in">
+  <a href="#summary">בקצרה</a><a href="#audit">מה מצאתי</a><a href="#apps">3 אפליקציות</a><a href="#modules">מודולים</a><a href="#screens">מסכים</a><a href="#inventory">רשימת מסכים</a><a href="#integrations">אינטגרציות</a><a href="#perm">הרשאות</a><a href="#arch">ארכיטקטורה</a><a href="#tests">בדיקות</a><a href="#migration">ייבוא והסבה</a><a href="#plan">שלבים</a><a href="#ui">UI</a><a href="#edges">קצוות</a><a href="#walk">סיור</a><a href="#nextplan">הבא</a><a href="#questions">החלטות פתוחות</a>
+</div></nav>
+
+<!-- 0 -->
+<section id="summary">
+  <div class="sec-head"><span class="sec-no">00</span><h2>בקצרה</h2></div>
+  <div class="grid2">
+    <div class="card"><h3>מה משתנה בעיקרון</h3><ul>
+      <li><b>שלוש אפליקציות על מנוע אחד:</b> קונסולת תפעול (מחשב), אפליקציית שטח (טלפון של אנשי התפעול), סביבה אישית (טלפון של כל עובד). היום הכל אפליקציה אחת שמחליפה מסכים לפי תפקיד.</li>
+      <li><b>כל ישות היא ישות:</b> רכב, פוליסה, הרשאה למערכת, השאלה, מצלמה, יציאת חשמל — כל אחד עם טבלה וזרימה משלו. היום הכל "נכס" עם שדות JSON וניחושים לפי שם קטגוריה.</li>
+      <li><b>כל כתיבה עוברת בשרת אחד</b> עם פעולה אטומית ויומן. היום המסכים כותבים ישירות למסד מ-50 קבצים.</li>
+      <li><b>הרשאות לפי יכולת וחברה</b>, לא לפי תפקיד גלובלי (היום אדמין בחברה אחת הוא אדמין בכולן ברמת המסד).</li>
+    </ul></div>
+    <div class="card"><h3>מה חדש</h3><ul>
+      <li>ברקוד/QR לכל פריט, סריקה מהטלפון, הדפסת מדבקות.</li>
+      <li>מערך השאלות כלי עבודה: הוצאה והחזרה בסריקה, תאריך החזרה, תזכורות.</li>
+      <li>מסירת רכב מהטלפון: סימון נזקים על שרטוט, ק"מ, דלק, תמונות, חתימה.</li>
+      <li>ניהול הרשאות תוכנות מקצה לקצה: בקשה ← אישור ← ביצוע ← אימות ← פרוטוקול, וסקירה תקופתית.</li>
+      <li>Fix: מוקד קריאות שירות ואחזקה, כולל פתיחה מהבוט בוואטסאפ.</li>
+      <li>מצלמות אבטחה ולוח חשמל חכם — חיבור באשף, בלי קוד, דרך שער מקומי במשרד.</li>
+      <li>מרכז ייבוא אחיד: בכל מסך כפתור "ייבוא" לאדמין. ההסבה מהמערכת הישנה נעשית דרכו, טבלה אחרי טבלה.</li>
+      <li><b>מסך אינטגרציות:</b> כל חיבור למערכת אחרת (משימון, שעון נוכחות, GIT, מייל, Google, AI) מוגדר במסך — כתובת, משתמש, מפתח, מיפויים, בדיקה — בלי קוד ובלי משתני סביבה.</li>
+    </ul></div>
+  </div>
+  <div class="callout"><b>ההמלצה שלי: בניה מחדש לפי מודולים, לא "המרה גדולה".</b><p>כל מודול עולה לאוויר בנפרד, הנתונים שלו מיובאים מהמערכת הישנה, והמסך הישן הופך לקריאה בלבד. כך אין יום אחד שבו הכל עובר. הסדר המוצע בפרק <a href="#plan">שלבים</a>.</p></div>
+</section>
+
+<!-- 1 -->
+<section id="audit">
+  <div class="sec-head"><span class="sec-no">01</span><h2>מה מצאתי בקוד הקיים</h2><p class="lead">סיכום מהמעבר על כל המערכת. זה הבסיס לכל החלטה בהמשך.</p></div>
+  <div class="stats">
+    <div class="stat"><b>28</b><span>מסכים</span></div>
+    <div class="stat"><b>78</b><span>טבלאות</span></div>
+    <div class="stat"><b>38</b><span>פונקציות שרת</span></div>
+    <div class="stat"><b>177</b><span>מיגרציות, בשתי תיקיות</span></div>
+    <div class="stat"><b>50</b><span>קבצי UI שכותבים ישר למסד</span></div>
+    <div class="stat"><b>427</b><span>המרות <code>as any</code></span></div>
+    <div class="stat"><b>0</b><span>בדיקות למסכים ולמסד</span></div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>תחום</th><th>מה עובד היום</th><th>הבעיה המבנית</th></tr></thead>
+    <tbody>
+      <tr><td><b>משאבים</b></td><td>5 דומיינים, קטגוריה ← תת-קטגוריה, שדות מותאמים, מסירה בחתימה (במקום / קישור / סריקה), ייבוא אקסל בסיסי</td><td>הכל טבלת <code>assets</code> אחת עם עמודות לרכב, לגישה דיגיטלית ולביטוח. תוקף נשמר ב-7 מקומות שונים, ובמסך מנחשים אותו לפי מילים כמו "תוקף" בשם השדה. אין טבלת היסטוריית שיוך. אין ניהול אתרים. <code>AddAssetDialog</code> 1,475 שורות</td></tr>
+      <tr><td><b>רכבים</b></td><td>רכבי חברה, רכבים פרטיים, מנויי כביש 6/פנגו, ליסינג עם רמות זכאות והצעות מחיר</td><td>רכב ממודל ב-4 דרכים שונות. סוג בעלות נקבע לפי המילה "ליסינג" בשם התת-קטגוריה. מספר רישוי נמצא בעמודה, או ב-4 שמות שדה אפשריים, או בקוד הפריט. רכב שסופק מליסינג לא נוצר כפריט</td></tr>
+      <tr><td><b>ביטוחים</b></td><td>חילוץ פוליסה מ-PDF ב-AI, תשלומים, התראת תוקף</td><td>פרטי הפוליסה ב-JSON חופשי. הקישור לרכב הוא טקסט של מספר רישוי, לא קשר אמיתי</td></tr>
+      <tr><td><b>הרשאות מערכות</b></td><td>קטלוג מערכות ועץ תיקיות, בקשה מהקליטה, קריאה לכל אחראי, ניתוק בעזיבה</td><td>מנהל אחד בלבד (אדמין). הבקשה לא חתומה. אין פרוטוקול ביצוע וניתוק אוטומטיים. הסטטוס משוכפל ל-JSON של הקריאה ומסונכרן בטריגרים לשני הכיוונים. מיגרציה מחקה את היסטוריית הגישות הישנה. האפיונים במסמכים לא מתארים את מה שנבנה</td></tr>
+      <tr><td><b>קריאות שירות</b></td><td>טופס במערכת ובפורטל, SLA, תשובות, העברה ל-IT ולמשימון, סגירה חזרה ממשימון</td><td>קריאה נוצרת מ-4 מקומות בקוד שונה. מספר הקריאה נוצר בדפדפן. תשובות, צ'קליסט וקבצים — JSON. אין פתיחה מוואטסאפ, ממייל או מ-API</td></tr>
+      <tr><td><b>עובדים, נוכחות, פורטל</b></td><td>שעון דרך סוכן Windows, החתמה מהטלפון עם מיקום, תיקונים, דוח חודשי, חופשות, תלושים, 101, נהלים</td><td>הסביבה האישית והתפעול הן אותו קוד, מופרדות רק בכתובת. <code>EmployeePortal</code> 975 שורות. דוחות נוכחות מופיעים בשני מסכים</td></tr>
+      <tr><td><b>הרשאות לאפליקציה</b></td><td>קבוצות הרשאה לפי חברה, יומן שינויים</td><td>התפקידים במסד גלובליים, ולכן הרשאה בחברה אחת דולפת לחברה אחרת ברמת המסד. רשימת התפקידים מוגדרת ב-3 מקומות</td></tr>
+      <tr><td><b>לא קיים בכלל</b></td><td colspan="2">ברקוד/QR · השאלות · מצלמות · חשמל ותאורה · ניהול אתרים וחדרים · פתיחת קריאה מהבוט · ייבוא מסודר לכל ישות</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 2 -->
+<section id="apps">
+  <div class="sec-head"><span class="sec-no">02</span><h2>שלוש אפליקציות, מנוע אחד</h2><p class="lead">ההבדלה החשובה: תפעול 360 היא הכלי של מחלקת התפעול והלוגיסטיקה. העובד הרגיל רואה רק את הסביבה האישית שלו. איש התפעול בשטח מקבל אפליקציה ממוקדת לעבודה שלו.</p></div>
+  <div class="appmap">
+    <div class="app a1"><span class="kicker">מחשב · דפדפן</span><h3>קונסולת תפעול</h3><p class="who">מנהל תפעול, לוגיסטיקה, IT, משאבי אנוש, כספים, הנהלה</p><p>ניהול מלא: רישום, דוחות, הגדרות, אישורים, ייבוא. כל מודול הוא אזור בתפריט.</p><div class="mods"><span class="tag">רכוש</span><span class="tag">רכבים</span><span class="tag">ביטוחים</span><span class="tag">הרשאות</span><span class="tag">Fix</span><span class="tag">מצלמות</span><span class="tag">חשמל</span><span class="tag">עובדים</span><span class="tag">ניהול</span></div></div>
+    <div class="app a2"><span class="kicker">טלפון · PWA/APK</span><h3>אפליקציית שטח</h3><p class="who">אנשי תפעול, מחסנאי, אחראי רכבים, טכנאי</p><p>מה שעושים בעמידה: סריקה, הוצאה והחזרה של כלים, מסירת רכב, ספירת מלאי, טיפול בקריאה באתר, הדלקת אורות.</p><div class="mods"><span class="tag">סריקה</span><span class="tag">השאלות</span><span class="tag">מסירת רכב</span><span class="tag">ספירה</span><span class="tag">קריאות שלי</span><span class="tag">מצלמות</span><span class="tag">תאורה</span></div></div>
+    <div class="app a3"><span class="kicker">טלפון · PWA/APK</span><h3>הסביבה האישית</h3><p class="who">כל עובד בחברה</p><p>שעון נוכחות, קריאות שירות, הציוד והרכב שלי, ההשאלות שלי, ההרשאות שלי, בקשות, מסמכים ותלושים.</p><div class="mods"><span class="tag">שעון</span><span class="tag">קריאה חדשה</span><span class="tag">הציוד שלי</span><span class="tag">בקשות</span><span class="tag">מסמכים</span></div></div>
+    <div class="app a4"><span class="kicker">וואטסאפ · דרך משימון</span><h3>הבוט</h3><p class="who">כל עובד</p><p>פתיחת קריאת שירות, מצב קריאה, תזכורת להחזרת כלי, אישור מסירת רכב, אישור בקשת הרשאה למנהל — בכפתורים.</p><div class="mods"><span class="tag">קריאה</span><span class="tag">תזכורות</span><span class="tag">אישורים</span></div></div>
+    <div class="card" style="grid-column:1/-1"><h3>סנכרון: נתון אחד, ארבעה משטחים</h3><ul>
+      <li>הקונסולה, אפליקציית השטח, הסביבה האישית והבוט קוראים וכותבים לאותן ישויות דרך אותו API. אין "עותק" של בקשה או של דוח באפליקציה — המצב שהעובד רואה הוא המצב האמיתי (למשל בקשת הרשאה: "ממתין למנהל" ← "אושר · בביצוע" ← "בוצע").</li>
+      <li>כל פעולה בטלפון או בבוט מופיעה מיד בקונסולה (פיד פעילות + המסך של הישות), וכל פעולה בקונסולה שנוגעת לעובד מגיעה אליו בבוט (שיוך קריאה, תשובה בקריאה, דוח תנועה, טיפול, הסבה).</li>
+      <li>אין מסכים כפולים: לכל ישות מסך אחד בקונסולה, וכל שאר המקומות הם תצוגה או קיצור אליו. לכל פעולה — פונקציה אחת בשרת (ק"מ, "מי החזיק ברכב", פתיחת קריאה, תאונה).</li>
+      <li>נאכף בבדיקות: לכל זרימה בטלפון ובבוט יש בדיקת שירות שבודקת שהתוצאה נראית בקונסולה, ולהפך.</li>
+    </ul></div>
+  </div>
+  <div class="callout info"><b>אפליקציה אחת להתקנה בטלפון.</b><p>השטח והסביבה האישית הם אותו APK עם שני מצבים: "אני" ו"תפעול". מי שאין לו הרשאת שטח לא רואה את המתג בכלל. ההחלפה היא כפתור קבוע למעלה, לא מסך בחירה בכל כניסה כמו היום.</p></div>
+</section>
+
+<!-- 3 -->
+<section id="modules">
+  <div class="sec-head"><span class="sec-no">03</span><h2>המודולים</h2><p class="lead">15 מודולים. לכל אחד: מה הוא עושה, הישויות שלו, והמסכים שלו בשלוש האפליקציות.</p></div>
+
+  <article class="mod"><div class="mod-h"><span class="mod-id">M1</span><h3>רכוש קבוע ומיקומים</h3><span class="chip c-info">מחליף "משאבים"</span></div>
+    <p>מרשם אחד לכל מה שהחברה מחזיקה: מחשבים, ריהוט, ציוד משרדי, ציוד אתרים, כלי עבודה. כל פריט מקבל מדבקת QR, מיקום מדויק ואחראי.</p>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul>
+        <li><b>סוג פריט</b> מגדיר את השדות שלו (תבנית עם גרסה), לא JSON חופשי. שדות תוקף מסומנים בתבנית — אין ניחוש לפי שם.</li>
+        <li><b>מיקומים בעץ:</b> אתר ← בניין ← קומה ← חדר ← ארון/מכולה. כל רמה עם QR משלה.</li>
+        <li>פריט יכול להיות גם אצל עובד וגם במיקום (כמו היום — מקרר באחריות מישהו).</li>
+        <li><b>תנועות</b> — טבלת אירועים שלא נמחקת: קליטה, שיוך, העברה, תיקון, אובדן, גריעה. ההיסטוריה נקראת ממנה, לא משחזור מהיומן.</li>
+        <li>ספירת מלאי מהטלפון: בוחרים חדר, סורקים, המערכת מראה מה חסר ומה עודף.</li>
+        <li>פרוטוקול מסירה וחתימה נשאר (במקום / קישור / סריקה), אבל כפעולה אטומית אחת בשרת.</li>
+        <li><b>תמונת מוצר:</b> בקליטה מצלמים את המוצר בטלפון או במחשב, והתמונה היא התצוגה המקדימה שלו בכל מקום. במסך הרכוש יש תצוגת כרטיסים עם תמונה, וגם טבלה עם תמונה קטנה. אפשר להחליף או להסיר. בלי תמונה — אייקון של סוג הפריט.</li>
+      </ul></div>
+      <div><h4>ישויות</h4><div class="ents"><span class="ent">asset_type</span><span class="ent">asset</span><span class="ent">location</span><span class="ent">asset_movement</span><span class="ent">custody</span><span class="ent">handover_protocol</span><span class="ent">label</span><span class="ent">stock_count</span><span class="ent">supplier</span><span class="ent">document</span></div>
+      <h4 style="margin-top:10px">מסכים</h4><ul><li>קונסולה: מרשם · כרטיס פריט · ספירות · מדבקות. המיקום הוא שדה בכל פריט; עץ המיקומים מוגדר בניהול (M12)</li><li>שטח: סריקה · ספירה · מסירה</li><li>אישי: הציוד שלי · חתימה על מסירה</li></ul></div>
+    </div>
+  </article>
+
+  <article class="mod"><div class="mod-h"><span class="mod-id">M2</span><h3>השאלות כלי עבודה</h3><span class="chip c-warn">חדש</span></div>
+    <p>מערך ההשאלות של הלוגיסטיקה. כלי שסומן "להשאלה" יוצא מהמחסן בסריקה ונכנס בסריקה.</p>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul>
+        <li>הוצאה: סורקים את העובד (כרטיס עובד / בחירה) ← סורקים כלים ← תאריך החזרה (ברירת מחדל לפי סוג הכלי) ← חתימה בטלפון.</li>
+        <li><b>ערכות:</b> קבוצת כלים שיוצאת יחד בסריקה אחת (ערכת מדידה, ערכת קידוח).</li>
+        <li>השאלה גם לפרויקט או לאתר, לא רק לעובד.</li>
+        <li>החזרה עם מצב הכלי: תקין / פגום (נפתחת קריאת Fix לתיקון) / חסר רכיב.</li>
+        <li>איחור: תזכורת בבוט לעובד ביום ההחזרה, ואחרי יומיים לאחראי המחסן.</li>
+        <li>עזיבת עובד חוסמת סגירה עד שכל ההשאלות הוחזרו.</li>
+        <li>עבודה בלי קליטה (מרתף, אתר): הסריקות נשמרות בטלפון ונשלחות כשיש רשת.</li>
+      </ul></div>
+      <div><h4>ישויות</h4><div class="ents"><span class="ent">loan_policy</span><span class="ent">kit</span><span class="ent">loan</span><span class="ent">loan_line</span><span class="ent">crib (מחסן)</span></div>
+      <h4 style="margin-top:10px">מסכים</h4><ul><li>קונסולה: השאלות פתוחות · באיחור · ערכות · מחסנים · היסטוריית כלי</li><li>שטח: הוצאה · החזרה · מי מחזיק את…</li><li>אישי: ההשאלות שלי · הארכה</li><li>בוט: תזכורת + "החזרתי ✅"</li></ul></div>
+    </div>
+  </article>
+
+  <article class="mod"><div class="mod-h"><span class="mod-id">M3</span><h3>צי רכב</h3><span class="chip c-info">מאחד 4 מודלים לאחד</span></div>
+    <p>רכב הוא ישות בפני עצמה, לא פריט עם עמודות נוספות. בעלות (חברה / ליסינג / שכירות) היא שדה, לא שם של תת-קטגוריה.</p>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul>
+        <li>כרטיס רכב: רישוי, בעלות וחוזה, רמה, נהג נוכחי, טסט, ביטוח (קשר אמיתי לפוליסה), טיפולים, ק"מ, מנויים (כביש 6, פנגו), דוחות ותאונות.</li>
+        <li><b>מסירת רכב מהטלפון:</b> צ'קליסט לפי סוג הרכב, שרטוט רכב לסימון נזקים, ק"מ, דלק, תמונות חובה מ-4 צדדים, חתימת מוסר ומקבל, PDF לשני הצדדים. החזרה משווה מול המסירה האחרונה ומדגישה נזק חדש.</li>
+        <li>ליסינג: רמות זכאות לפי תפקיד, בקשה ← הצעות ← בחירה ← הזמנה ← <b>אספקה שיוצרת את הרכב</b> ופותחת מסירה.</li>
+        <li>רכבים פרטיים של עובדים — ישות נפרדת (לחניה ולמנויים), לא מעורבת בצי.</li>
+        <li>לוח שבועי: מסירות והחזרות מתוכננות, טסטים וטיפולים קרובים.</li>
+        <li><b>רכבי מאגר (מסחריים, לא מוקצים לעובד):</b> מי שנכנס לרכב לוחץ "נכנסתי לרכב" בטלפון (או סורק מדבקת QR על לוח המחוונים) ובוחר רכב. נשמרים: עובד, רכב, שעה, מיקום GPS ודיוקו, ק"מ. ביציאה — "יצאתי מהרכב": שוב שעה, GPS וק"מ. המיקום נלקח רק בכניסה וביציאה, לא לאורך הנסיעה.</li>
+        <li><b>תוכנית טיפולים בשורות:</b> ברירת מחדל לכל הצי, ואפשר תוכנית משלו לכל רכב. כל שורה = טיפול חוזר: שם + כל כמה ק"מ (למשל "טיפול תקופתי כל 15,000", "טיפול גדול כל 45,000", "רצועת תזמון כל 90,000"). חודשים — לא חובה. כל שורה נספרת בנפרד מהטיפול האחרון מאותו סוג; ב"בוצע טיפול" מסמנים אילו שורות בוצעו. דיווח ק"מ שעובר את הסף שולח הודעה לנהג בבוט, וברכב ליסינג — הבוט קובע תור מול בוט השירות של חברת הליסינג.</li>
+        <li><b>ק"מ — מקור אחד:</b> כל קריאת ק"מ (דיווח חודשי, בוט, כניסה ויציאה מרכב מאגר, מסירה, טיפול, קונסולה) נכתבת לאותה טבלת קריאות עם המקור, ובודקת מחדש טיפולים ומכסת ליסינג. בטלפון ובבוט <b>מצלמים את לוח המחוונים</b> וה-AI קורא את המספר; הקלדה ידנית רק כשאין אפשרות לצלם. התמונה נשמרת.</li>
+        <li><b>מכסת ק"מ בליסינג:</b> מכסה שנתית לחוזה + סובלנות, מאגר משותף לכמה רכבים, "בנק ק"מ" שנרכש, והתראה לפי קצב.</li>
+        <li><b>תיק רכב:</b> שורה לכל עובד שהרכב היה אצלו (ברכב מאגר — לפי נסיעות). בפנים: המסירה (תמונות, סרטון הקפה, נזקים, חתימות), תאונות ודוחות תנועה בתקופה, וההחזרה. כפתור "כל התמונות והסרטונים" — גלריה לפי אירוע: מסירות והחזרות, תאונות, לוח מחוונים.</li>
+        <li><b>תאונה:</b> מהקונסולה, מהאפליקציה, או <b>מהבוט</b> — העובד כותב "הייתה לי תאונה", הבוט מזהה את הרכב (צמוד או נסיעה פתוחה), פותח דיווח, ומבקש תמונות וסרטון. כל קובץ נכנס ישר לתיק הרכב. דיווח מהבוט מסומן "חסרים פרטים" עד שתפעול משלים מקום ואחריות.</li>
+        <li><b>דוחות תנועה — נכנסים על הרכב:</b> הדוח מגיע על שם הרכב ולא יודעים מי נהג. מזינים (או סורקים) את הדוח: רכב, מועד, סכום. המערכת מוצאת מי החזיק ברכב באותו רגע (נסיעה ברכב מאגר, מסירה שבתוקף, נהג צמוד), משייכת לו, ושולחת לו בבוט את צילום הדוח: "נא לשלם או להסב על שמך עד…", עם הכפתורים <i>שילמתי ✅ · הסבו על שמי · לא הייתי ברכב ❌</i>. התשובה מעדכנת את הדוח בקונסולה. "לא הייתי ברכב" או רכב בלי נהג מזוהה → "ממתין לשיוך" לתפעול, שמשייך ידנית והבוט שולח. אין תשובה → תזכורת. מצבים: ממתין לשיוך · נשלח לעובד · שיוך שגוי · בהסבה · הוסב לעובד · לניכוי משכר · שולם · בערעור. נראה בכרטיס הרכב, בתיק הרכב, בכרטיס העובד, באפליקציה שלו ובלוח התוקפים (30 יום להסבה).</li>
+        <li><b>"מי החזיק ברכב" — כלל אחד</b> לתאונות ולדוחות: נסיעה פתוחה ברכב מאגר, אחרת המסירה שהייתה בתוקף, אחרת הנהג הצמוד.</li>
+        <li><b>יומן שימוש לרשות המיסים (רכבי מאגר):</b> רכב מסחרי במאגר שההוצאות עליו נדרשות ב-100% — רשות המיסים דורשת יומן: תאריך, שם הנוהג, מאיפה ולאן, כמה ק"מ. במקום דף ותיקייה ברכב, היומן נבנה לבד מהנסיעות: "נכנסתי לרכב" (צילום לוח מחוונים או הקלדה, GPS, שעה) ← "יצאתי מהרכב" (צילום, GPS, שעה) ← הרכב משוחרר. בכרטיס הרכב וב"רכבי מאגר · יומן שימוש": "דוח לרשות המיסים" לכל רכב ולחודש או לשנה — טבלה ממותגת עם סה"כ ק"מ ושעות, <b>בדיקת רצף ק"מ</b> (פער בין סיום נסיעה לתחילת הבאה מסומן "לא מתועד — לבירור לפני הגשה"), נסיעות פתוחות, שורת חתימה למנהל הצי, הורדה ל-Excel והדפסה/PDF. הנתונים נשמרים 7 שנים ואינם נערכים בלי רישום ביומן. רכב צמוד לעובד לא צריך יומן — הוא ממוסה כשווי שימוש אצל העובד.</li>
+        <li><b>מסונכרן עם מלאי הרכבים:</b> נסיעה פתוחה = הרכב "בשימוש ע"י X" ואי אפשר להיכנס אליו שוב. בסיום — ק"מ ומיקום החניה מתעדכנים בכרטיס הרכב והוא חוזר ל"פנוי". נסיעה פתוחה מעל 10 שעות קופצת ב"דורש טיפול", ומנהל יכול לסגור אותה ידנית (נרשם ביומן). בלי הרשאת מיקום — נרשם עם סימון "ללא מיקום".</li>
+      </ul></div>
+      <div><h4>ישויות</h4><div class="ents"><span class="ent">vehicle</span><span class="ent">vehicle_contract</span><span class="ent">vehicle_assignment</span><span class="ent">vehicle_handover</span><span class="ent">damage_mark</span><span class="ent">service_event</span><span class="ent">subscription</span><span class="ent">fine</span><span class="ent">tier</span><span class="ent">lease_request</span><span class="ent">quote</span><span class="ent">private_vehicle</span><span class="ent">pool_trip</span><span class="ent">geo_fix</span><span class="ent">place</span></div>
+      <h4 style="margin-top:10px">מסכים</h4><ul><li>קונסולה: צי · כרטיס רכב · לוח מסירות · ליסינג · מנויים · רמות</li><li>שטח: מסירה · החזרה · עדכון ק"מ</li><li>אישי: הרכב שלי · דיווח תקלה/תאונה</li></ul></div>
+    </div>
+  </article>
+
+  <article class="mod"><div class="mod-h"><span class="mod-id">M4</span><h3>ביטוחים</h3></div>
+    <p>פוליסה היא ישות עם מבוטחים אמיתיים: רכבים, אתרים, ציוד, או כל החברה.</p>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul>
+        <li>פוליסה: מבטח, סוכן, סוג, מספר, תקופה, פרמיה, תשלומים, השתתפות עצמית, כיסויים.</li>
+        <li>מבוטחים: קשר לרכב/אתר/פריט — כרטיס הרכב מראה את הפוליסה שלו בלי חיפוש טקסט.</li>
+        <li>חידוש: 60/30/14 יום לפני, משימת חידוש עם אחראי, השוואת הצעות.</li>
+        <li>תביעות: אירוע ← תביעה ← סטטוס ← תקבול. תאונה ברכב יכולה לפתוח תביעה.</li>
+        <li>העלאת PDF ממלאת את השדות אוטומטית (AI), והעובד מאשר.</li>
+        <li><b>מסמכי הפוליסה בכרטיס הפוליסה:</b> פוליסה חתומה, דף רשימה ואישור קיום ביטוח — עם סימון מה חסר, צפייה, צירוף וסריקה. פוליסה שהועלתה כ-PDF נשמרת כמסמך שלה. אישור עם תוקף נכנס ללוח התוקפים. התביעות של הפוליסה ומסמכיהן — באותו מסך.</li>
+      </ul></div>
+      <div><h4>ישויות</h4><div class="ents"><span class="ent">policy</span><span class="ent">policy_insured</span><span class="ent">premium_installment</span><span class="ent">coverage</span><span class="ent">claim</span><span class="ent">renewal</span></div>
+      <h4 style="margin-top:10px">מסכים</h4><ul><li>קונסולה: פוליסות · כרטיס פוליסה · חידושים · תביעות · תשלומים</li></ul></div>
+    </div>
+  </article>
+
+  <article class="mod"><div class="mod-h"><span class="mod-id">M5</span><h3>לוח תוקפים</h3><span class="chip c-info">מנוע משותף</span></div>
+    <p>כל מה שפג: טסט, ביטוח, אחריות, רישיון תוכנה, חוזה, היתר, הסמכה. טבלה אחת שכל מודול כותב אליה, במקום 7 עמודות שמפוזרות היום.</p>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul><li>כל תוקף: למה הוא שייך, תאריך, אחראי, תוכנית תזכורות, סטטוס (פתוח / בטיפול / חודש).</li><li>"חידשתי" מעדכן את המקור ופותח את התוקף הבא.</li><li>תקציר יומי למייל ולבוט, לכל אחראי רק מה ששלו.</li></ul></div>
+      <div><h4>ישויות</h4><div class="ents"><span class="ent">obligation</span><span class="ent">reminder_plan</span><span class="ent">reminder_sent</span></div></div>
+    </div>
+  </article>
+
+  <article class="mod"><div class="mod-h"><span class="mod-id">M6</span><h3>הרשאות תוכנות (ניהול גישה)</h3><span class="chip c-info">נבנה מחדש לגמרי</span></div>
+    <p>מי מחזיק גישה לאיזו מערכת, למה, מי ביקש, מי אישר, מי ביצע, ומתי זה נסגר. משלב הבקשה של משאבי אנוש עד הביצוע של מערכות מידע, עם פרוטוקול לכל שלב.</p>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul>
+        <li><b>קטלוג:</b> מערכת ← מודול/סביבה ← הרשאה (תפקיד או קבוצה במערכת, עם רמה: צפייה / כתיבה / מנהל). לכל מערכת: בעלים עסקי שמאשר, ומבצע שפותח.</li>
+        <li><b>חבילות לפי תפקיד:</b> "קניין" = פריוריטי רכש כתיבה + כוננים P: + משימון. HR בוחרת תפקיד, החבילה נטענת, ואפשר להוסיף ולהוריד.</li>
+        <li><b>בקשה</b> (חדשה / שינוי / ניתוק) עם נימוק, תאריך תחילה, וחתימה דיגיטלית של המבקש.</li>
+        <li><b>אישור:</b> מנהל ישיר ובעל המערכת, לפי הגדרת המערכת. אפשר לאשר מהבוט בכפתור.</li>
+        <li><b>ביצוע:</b> משימה לכל מבצע (אדמין / IT / ספק חיצוני), עם שם המשתמש שנפתח ושעה. מערכות עם API (תפעול 360, משימון, Google Workspace) — כפתור "בצע" אוטומטי.</li>
+        <li><b>אימות:</b> בבקשה חדשה או בשינוי — העובד או המבקש מאשרים שהגישה עובדת, ורק אז ההרשאה "פעילה". <b>בניתוק אין אימות של העובד:</b> הניתוק קורה איתו או בלעדיו. כשכל השורות סומנו "נותק", הבקשה נסגרת והפרוטוקול נוצר.</li>
+        <li><b>הפרדת סמכויות:</b> מי שביקש לא יכול לאשר ולבצע את אותה בקשה.</li>
+        <li><b>פרוטוקול ממותג עם גרסאות:</b> בראש כל פרוטוקול — הלוגו והפרטים של החברה (מערכת ← "חברה ומיתוג"; בקבוצת חברות — מיתוג לכל חברה). כל שלב שומר גרסה נעולה: גרסה 1 בקשה עם החתימה שהמבקש צייר, גרסה 2 עם האישורים (חותמת דיגיטלית: מי, מתי, דרך מה — בוט או קונסולה), גרסה 3 ביצוע או ניתוק, גרסה 4 סופית אחרי אימות. ה-PDF נוצר בשרת מכל גרסה ונשמר בתיק העובד.</li>
+        <li><b>פרוטוקולים אוטומטיים:</b> פרוטוקול בקשה, פרוטוקול ביצוע, פרוטוקול ניתוק — PDF חתום בתיק העובד, נוצר מעצמו בכל שלב.</li>
+        <li><b>סקירה תקופתית:</b> כל רבעון המנהל מקבל את רשימת ההרשאות של הצוות שלו ומסמן "להשאיר" או "לנתק".</li>
+        <li>עזיבה פותחת אוטומטית ניתוק לכל ההרשאות הפעילות, עם תאריך יעד = יום אחרון.</li>
+      </ul></div>
+      <div><h4>ישויות</h4><div class="ents"><span class="ent">application</span><span class="ent">app_module</span><span class="ent">entitlement</span><span class="ent">access_package</span><span class="ent">access_request</span><span class="ent">request_line</span><span class="ent">approval</span><span class="ent">fulfillment_task</span><span class="ent">grant</span><span class="ent">review_campaign</span><span class="ent">review_item</span><span class="ent">access_protocol</span></div>
+      <h4 style="margin-top:10px">מסכים</h4><ul><li>קונסולה: בקשות · אשף בקשה · מטריצה · פרופיל גישה לעובד · קטלוג מערכות · חבילות · משימות ביצוע · סקירות · יומן ביקורת</li><li>אישי: ההרשאות שלי · בקשת שינוי</li><li>בוט: "מאשר ✅" / "לא ❌" למנהל</li></ul></div>
+    </div>
+  </article>
+
+  <article class="mod"><div class="mod-h"><span class="mod-id">M7</span><h3>Fix — מוקד קריאות שירות ואחזקה</h3><span class="chip c-info">מחליף "קריאות IT"</span></div>
+    <p>מוקד אחד לכל תקלה או בקשה: מחשב, מזגן, נורה, מפתח, מקום חניה. מכל ערוץ — אתר, אפליקציה, בוט, מייל, סריקת QR על פריט.</p>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul>
+        <li><b>פתיחה:</b> סריקת QR על המדפסת פותחת קריאה עם הפריט והמיקום כבר ממולאים.</li>
+        <li><b>ניתוב לפי כללים:</b> קטגוריה + אתר ← צוות ← מטפל. SLA לפי קטגוריה ודחיפות. לא עוד שליחת מיילים לכתובות קבועות בהגדרות החברה.</li>
+        <li>צוותים: תפעול, IT, ספק חיצוני (קבלן מזגנים מקבל קישור לקריאה בלי משתמש).</li>
+        <li>לוח קנבן לצוות, תור אישי לטכנאי, ומפה לפי אתר.</li>
+        <li><b>אחזקה מונעת:</b> משימות חוזרות (בדיקת מטפים כל חצי שנה, טיפול מזגנים) שנפתחות כקריאות לפי לוח זמנים.</li>
+        <li>תשובות, קבצים וצ'קליסט — טבלאות, לא JSON. סקר שביעות רצון בסגירה (👍/👎 בבוט).</li>
+        <li>משימון: מנהל יכול להפוך קריאה למשימה במשימון (הקישור הקיים נשמר), וסגירה בצד אחד סוגרת בשני.</li>
+      </ul></div>
+      <div><h4>ישויות</h4><div class="ents"><span class="ent">ticket</span><span class="ent">ticket_event</span><span class="ent">ticket_comment</span><span class="ent">attachment</span><span class="ent">category</span><span class="ent">team</span><span class="ent">routing_rule</span><span class="ent">sla_policy</span><span class="ent">pm_schedule</span><span class="ent">survey</span></div>
+      <h4 style="margin-top:10px">מסכים</h4><ul><li>קונסולה: לוח · רשימה · קריאה · כללי ניתוב · SLA · אחזקה מונעת · דוחות</li><li>שטח: התור שלי · קריאה באתר (תמונות, חתימת לקוח פנימי)</li><li>אישי + בוט: קריאה חדשה · הקריאות שלי</li></ul></div>
+    </div>
+  </article>
+
+  <article class="mod"><div class="mod-h"><span class="mod-id">M8</span><h3>מצלמות אבטחה</h3><span class="chip c-warn">חדש</span></div>
+    <p>כל המצלמות והמקליטים (NVR) של החברה במקום אחד, חשופים באפליקציה לפי הרשאות. חיבור באשף, בלי קוד.</p>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul>
+        <li><b>אשף חיבור:</b> בוחרים יצרן (Hikvision, Dahua, Uniview, ONVIF כללי, או כתובת RTSP), מקלידים כתובת, משתמש וסיסמה, לוחצים "בדוק". האשף מוצא את הערוצים, מציג תמונה מכל אחד, ונותנים שם ומיקום.</li>
+        <li><b>שער מקומי:</b> המצלמות ברשת המשרד. מחשב קטן במשרד (השער, ראו <a href="#arch">ארכיטקטורה</a>) מתחבר אליהן ומעביר וידאו מוצפן לאפליקציה. אין פתיחת פורטים בראוטר, והסיסמאות של המצלמות נשארות בשער.</li>
+        <li><b>קבוצות צפייה:</b> "כניסה ראשית", "מחסן", "חניון". ההרשאה ניתנת לקבוצה, לא למצלמה.</li>
+        <li>קיר מצלמות במחשב, מצלמה בודדת בטלפון. הקלטות מה-NVR — בשלב שני.</li>
+        <li>מצב: מחוברת / מנותקת / אין הקלטה — התראה לתפעול כשמצלמה נופלת.</li>
+        <li><b>יומן צפייה:</b> מי צפה באיזו מצלמה ומתי. חובה בחוק הגנת הפרטיות לגבי מצלמות במקום עבודה, יחד עם שילוט ומטרה מוגדרת.</li>
+      </ul></div>
+      <div><h4>ישויות</h4><div class="ents"><span class="ent">gateway</span><span class="ent">camera_device</span><span class="ent">camera_channel</span><span class="ent">camera_group</span><span class="ent">view_log</span><span class="ent">health_event</span></div>
+      <h4 style="margin-top:10px">מסכים</h4><ul><li>קונסולה: קיר מצלמות · מכשירים · אשף חיבור · קבוצות והרשאות · יומן צפייה</li><li>שטח/אישי: המצלמות שמותר לי</li></ul></div>
+    </div>
+  </article>
+
+  <article class="mod"><div class="mod-h"><span class="mod-id">M9</span><h3>חשמל חכם ותאורה</h3><span class="chip c-warn">חדש</span></div>
+    <p>ארון חשמל חכם עם API לכל יציאה. כל יציאה משויכת לחדר או אזור, ומדליקים ומכבים מהאפליקציה, ידנית או לפי שגרה.</p>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul>
+        <li><b>אשף חיבור ארון:</b> בוחרים סוג בקר (Shelly Pro, Modbus TCP, KNX IP, Tuya, או HTTP כללי), כתובת וסיסמה. האשף קורא את היציאות, ולוחצים "הדלק לשנייה" כדי לזהות פיזית כל יציאה.</li>
+        <li><b>אזורים:</b> קומה ← חדר ← אזור, על שרטוט קומה. יציאה אחת או כמה לאזור.</li>
+        <li><b>מתגים:</b> מהשרטוט או מרשימה, לכל אזור. "כבה הכל בקומה" בלחיצה עם אישור.</li>
+        <li><b>שגרות:</b> שעה, ימים, ולוח החגים של החברה (קיים היום). אפשר גם יחסית לשקיעה. דוגמה: "תאורה פתוחה 07:00–19:00 בימי עבודה, כיבוי כללי 22:00".</li>
+        <li><b>עקיפה זמנית:</b> הדלקה ידנית מחוץ לשגרה נכבית מעצמה אחרי X שעות.</li>
+        <li><b>יציאות מוגנות:</b> שרתים, מקרר, מערכת אזעקה — מסומנות "לא לשליטה מהאפליקציה", ואי אפשר לכבות אותן גם בטעות.</li>
+        <li>יומן: מי הדליק, מתי, ידנית או משגרה. מצב אמיתי נקרא מהבקר, לא מה שחשבנו ששלחנו.</li>
+      </ul></div>
+      <div><h4>ישויות</h4><div class="ents"><span class="ent">panel</span><span class="ent">channel</span><span class="ent">zone</span><span class="ent">floor_plan</span><span class="ent">scene</span><span class="ent">schedule</span><span class="ent">override</span><span class="ent">switch_log</span></div>
+      <h4 style="margin-top:10px">מסכים</h4><ul><li>קונסולה: שרטוט קומה · ארונות ויציאות · אשף חיבור · שגרות · יומן</li><li>שטח/אישי: המתגים שמותר לי (למשל רק החדר שלי)</li></ul></div>
+    </div>
+  </article>
+
+  <article class="mod"><div class="mod-h"><span class="mod-id">M10</span><h3>הסביבה האישית</h3></div>
+    <p>מסך הבית של כל עובד בטלפון. רק מה שלו, ופעולה אחת בולטת לכל צורך.</p>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul>
+        <li><b>שעון נוכחות:</b> החתמה מהטלפון (למי שמורשה, <b>מיקום חובה</b>; אין עריכה עצמית של החתמות), החתמות מהשעון הפיזי, כמה מקטעים ביום. בשבוע רואים כל יום עם ההחתמות והשעות, ויום עם חריגה מציג "בקש תיקון".</li>
+        <li><b>סוגי היעדרות (כמו היום):</b> חופשה, מחלה, אישי, הכשרה, ללא תשלום, מילואים, אחר — לכל סוג קוד מיכפל לחברה. מחלה מאושרת לבד ויכולה להיות פתוחה בלי תאריך סיום; צירוף אישור. יתרות חופשה ומחלה — כמו היום מהתלוש (לתצוגה), עד החלטה אחרת.</li>
+        <li><b>בקשת חופשה או תיקון נוכחות</b> נשלחת למנהל הישיר <b>בוואטסאפ</b> (מהשרת, לא מהדפדפן; מייל כגיבוי). בלי מנהל, מנהל בחופשה, או מנהל שהוא העובד — למאשר חלופי מוגדר (שכר או מנהל בדרג מעל) עם "מאשר ✅ / לא ❌". העובד רואה את הסטטוס האמיתי של הבקשה, ומקבל הודעה בבוט כשהיא אושרה או נדחתה. תיקון שאושר נכנס להחתמות לבד.</li>
+        <li><b>דוח חודשי בקישור:</b> בסוף החודש מגיע מייל עם קישור אישי לטיוטת הנוכחות. העובד רואה כל יום, ויכול לבקש תיקון (שעת כניסה/יציאה, או לסמן חופשה/מחלה) עם הסבר — <b>התיקון לא נכנס לבד</b>, הוא נשלח לחשבות השכר. או "הדוח נכון — מאשר/ת" (רק כשאין פערים). אותו דוח מופיע גם באפליקציה.</li>
+        <li><b>בקשה אחת, כל הערוצים:</b> בקשה שתפעול שלח בבוט (צילום לוח מחוונים, דוח תנועה) מופיעה גם באפליקציה. עונים במקום אחד — והיא נסגרת בשניהם, והבוט אומר "אין צורך".</li>
+        <li><b>קריאת שירות</b> בשלוש לחיצות, ומעקב.</li>
+        <li><b>שלי:</b> הציוד, ההשאלות (עם תאריך החזרה), הרכב, ההרשאות למערכות.</li>
+        <li><b>בקשות:</b> חופשה, תיקון נוכחות, ציוד, שינוי הרשאה.</li>
+        <li>מסמכים לחתימה, תלושים, 101, נהלים, הודעות, אנשי קשר.</li>
+      </ul></div>
+      <div><h4>מסכים</h4><ul><li>בית · נוכחות · בקשות · שלי · עוד</li></ul></div>
+    </div>
+  </article>
+
+  <article class="mod"><div class="mod-h"><span class="mod-id">M11</span><h3>עובדים, קליטה ועזיבה</h3></div>
+    <p>כרטיס עובד אחד שכל המודולים מתלבשים עליו. קליטה ועזיבה הן תזמורת: יוצרות משימות במודולים האחרים ונסגרות רק כשכולן הושלמו.</p>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul>
+        <li>קליטה: תפקיד ← חבילת הרשאות (M6) + ציוד לפי תפקיד (M1) + רכב לפי רמה (M3) + עמדה וחדר. כל אחד הופך למשימה לאחראי שלו.</li>
+        <li>לוח קליטות: מי מתחיל השבוע, מה מוכן ומה חסר, ביום-יום.</li>
+        <li>עזיבה: ניתוק הרשאות, החזרת ציוד והשאלות, מסירת רכב, טפסים חתומים. "סגור" רק כשהכל ירוק.</li>
+        <li>נוכחות, חופשות, תלושים ו-101 — עוברים כמו שהם בשלב הראשון (ראו החלטות פתוחות).</li>
+        <li><b>מסך "נוכחות ושכר" — שתי עבודות, מסך אחד:</b>
+          <ul>
+            <li><b>בקרה · משאבי אנוש:</b> השבוע או החודש. כרטיסי חריגה שהם גם מסננים: לא החתימו (וכמה ימים ברצף), כניסה בלבד, יציאה בלבד, לא משלימים שעות מול התקן, חופשה או מחלה מעל הסף. טבלה לכל עובד: שעות מול תקן (פס), ימים, חריגות. לחיצה — לחודש של העובד.</li>
+            <li><b>דוחות במייל:</b> משאבי אנוש בוחרת דוחות (חריגות, סיכום שבועי, סיכום חודשי), תדירות (יומי/שבועי/חודשי), יום ושעה, נמענים ופורמט (סיכום במייל + Excel), והספים לבקרה.</li>
+            <li><b>שכר · סגירת חודש:</b> מסלול של 5 שלבים עם מונים — בדיקה ותיקון ← נשלח לעובדים ← תיקונים מעובדים ← אושר בשכר ← ייצוא למיכפל. משמאל רשימת עובדים עם מצב הדוח (טיוטה / נשלח / העובד ביקש תיקונים / העובד אישר / אושר) ומספר פערים. במרכז החודש של העובד: לכל יום סוג יום (עבודה, חופשה, מחלה, מילואים, אישי, ללא תשלום, היעדרות) ושעות כניסה ויציאה שנערכות <b>ישר בטבלה</b>, הוספת מקטע, מחיקה עם ביטול. תיקונים שהעובד ביקש מופיעים בשורה עם "אשר / דחה". סיכום: שעות מול תקן, ימי עבודה, חופשה ומחלה ויתרות.</li>
+            <li><b>"שלח טיוטות לעובדים"</b> — מייל אחד לכל עובד עם קישור אישי (14 יום). "מה העובד רואה" מציג את הקישור.</li>
+            <li><b>אישור:</b> אפשרי רק כשאין פערים ואין תיקונים ממתינים; גם אם העובד לא ענה. אפשר לבטל אישור.</li>
+            <li><b>ייצוא למיכפל</b> — כפתור קבוע בראש המסך עם מונה "X לא אושרו". כל עוד יש עובד שלא אושר: רשימה של מי ולמה (פערים, תיקונים ממתינים, לא אושר) עם "פתח ותקן", והייצוא חסום. כשכולם אושרו — תצוגה מקדימה והורדה.</li>
+          </ul></li>
+        <li><b>יחידת העבודה היא משמרת:</b> כניסה ← יציאה עד 20 שעות, נרשמת ביום הכניסה, כמה משמרות ביום. פונקציה אחת בשרת לכל המקומות: חריגות, תצוגת חודש, סגירה, מיכפל ודוחות. כיוון לא ידוע נגזר מהזיווג ומסומן כחריגה. החתמה כפולה (±5 דק') מסומנת — לא נמחקת בשקט.</li>
+        <li><b>לוח עבודה:</b> ימי עבודה לכל עובד, לוח חגים לחברה שנוצר לכל שנה (כולל ערבי חג וחצאי ימים), עובדים פטורים מנוכחות, ותאריכי תחילה וסיום. "יום עבודה בלי החתמות" נבדק רק לפיו.</li>
+        <li><b>סגירת חודש היא שער:</b> העובד מאשר והשכר מאשר רק כשאין חריגות ואין בקשות פתוחות. אישור נועל את החודש (החתמות ובקשות לקריאה בלבד), פתיחה מחדש רק עם סיבה ביומן. הייצוא למיכפל — רק מחודש סגור, או מסומן "טיוטה". תקופת שכר: חודש קלנדרי בשעון ישראל, עם יום חיתוך מוגדר לחברה.</li>
+        <li><b>קובץ מיכפל (כמו היום):</b> Windows-1255, CRLF, CSV או DAT, כותרת "תאריך,שעה,קוד פעולה,זיהוי כרטיס,אירוע,אירוע חלקי", ממוין לפי כרטיס, תאריך ושעה. <b>זיהוי כרטיס = קוד העובד בלי "EMP-"</b> (לא ת"ז). 0 כניסה / 1 יציאה. היעדרות של יום מלא — שורה עם קוד ההיעדרות של החברה במקום קוד הפעולה ובלי שעה, <b>רק בימי עבודה שאינם חג</b>. מחלה פתוחה נמשכת עד היום.</li>
+        <li><b>ביקורת:</b> כל עריכה ידנית (HR או עובד) דורשת סיבה ונכתבת ליומן החתמות שלא ניתן לשנות. תיקון שאושר מוסיף או מזיז רק את ההחתמות שבבקשה — לא מוחק אחרות.</li>
+        <li><b>מבנה ארגוני:</b> טבלת מחלקות (היום טקסט חופשי) והיררכיית מנהלים, עם הגדרה מפורשת לכל הרשאה: מנהל ישיר בלבד או כל השרשרת.</li>
+        <li><b>נשאר מהמערכת הקיימת:</b> טופס 101 שנתי בקישור עם תפוגה ומשפחה; תלושים (העלאה עם עדכון לכל עובד ותקופה — לעולם לא מחיקה גורפת); מסמכי עובד עם תוקף; ציר פעילות; קליטה ועזיבה אטומיות עם השבתה אוטומטית ביום הסיום בשעון ישראל; ייבוא מאקסל עם בדיקת ת"ז; שיוך קוד שעון לא מוכר לעובד; ניטור אות חיים של סוכן השעון.</li>
+        <li><b>כמה חברות:</b> קוד עובד ות"ז ייחודיים <b>לחברה</b> (היום — גלובלי); תפקידים והרשאות לחברה ולא ממוזגים בין חברות; טוקן נפרד לכל שעון ולכל חברה; "העובד שלי" לפי החברה הפעילה; מעסיק משני (sub-employer) נשמר.</li>
+      </ul></div>
+      <div><h4>ישויות</h4><div class="ents"><span class="ent">employee</span><span class="ent">position</span><span class="ent">department</span><span class="ent">lifecycle_case</span><span class="ent">lifecycle_task</span></div></div>
+    </div>
+  </article>
+
+  <article class="mod"><div class="mod-h"><span class="mod-id">M12</span><h3>ניהול המערכת</h3></div>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul>
+        <li>חברות, מחלקות, ו<b>אתרים ומיקומים</b>: עץ אתר ← קומה ← חדר ← ארון, שמשמש את הפריטים, הקריאות, התאורה, המצלמות והחוזים. אין לו מסך בתפריט הנכסים.</li>
+        <li>משתמשים וקבוצות הרשאה, לפי חברה (פרק <a href="#perm">הרשאות</a>).</li>
+        <li><b>מרכז ייבוא:</b> לכל ישות — תבנית להורדה, העלאה, מיפוי עמודות, בדיקה עם שורות שגויות באדום, ניסיון יבש, ייבוא, וביטול כל הייבוא בלחיצה. כפתור "ייבוא" בכל מסך מוביל לכאן עם הישות כבר בחורה.</li>
+        <li>אינטגרציות — מודול נפרד, ראו M13.</li>
+        <li>יומן ביקורת לכל שינוי, ותבניות מייל ופרוטוקולים.</li>
+      </ul></div>
+      <div><h4>ישויות</h4><div class="ents"><span class="ent">company</span><span class="ent">site</span><span class="ent">membership</span><span class="ent">permission_group</span><span class="ent">import_job</span><span class="ent">import_row</span><span class="ent">import_mapping</span><span class="ent">audit_event</span></div></div>
+    </div>
+  </article>
+
+  <article class="mod" id="integrations"><div class="mod-h"><span class="mod-id">M13</span><h3>אינטגרציות</h3><span class="chip c-warn">חדש</span></div>
+    <p>מסך אחד לכל מקום שבו תפעול 360 מדבר עם מערכת אחרת. האדמין ממלא כתובת, משתמש, מפתח ומיפויים, לוחץ "בדוק חיבור", והממשק עובד. אין משתני סביבה לממשקים ואין שינוי קוד כשמחליפים מפתח או כתובת.</p>
+    <div class="cols">
+      <div><h4>הממשקים</h4><ul>
+        <li><b>משימון</b> — דו-כיווני. כתובת, מפתח יוצא, מפתח נכנס (נוצר במסך ומוצג פעם אחת), חברות פעילות, מיפוי קטגוריית קריאה ← מחלקה ופרויקט במשימון.</li>
+        <li><b>שעון נוכחות</b> — לכל שעון: שער, כתובת IP, פורט (4370), מספר סידורי. מיפוי מספר עובד בשעון ← עובד. מצב: הדופק האחרון, החתמות היום, החתמות לא משויכות.</li>
+        <li><b>GIT — מערכת קריאות שירות חיצונית</b> — כתובת, משתמש וסיסמה, כיוון הסנכרון, מיפוי סטטוסים.</li>
+        <li><b>מייל יוצא</b> — ספק (Resend / SMTP), דומיין שולח, שם שולח, כתובת תשובה, בדיקה בשליחה לעצמך.</li>
+        <li><b>Google Workspace</b> — התחברות עם Google, יומן, ופתיחת חשבונות אוטומטית מ-M6.</li>
+        <li><b>AI</b> — מפתח וספק, למה מותר להשתמש בו (חילוץ פוליסות, הצעות מחיר).</li>
+        <li><b>מיכפל</b> — פורמט ייצוא השכר (CSV/DAT), קוד מעסיק.</li>
+        <li><b>שערים מקומיים</b> — רישום שער חדש בקוד חד-פעמי, מצב חיבור. המצלמות וארונות החשמל מוגדרים במודולים שלהם (M8, M9) דרך השער.</li>
+        <li><b>API לגורמים חיצוניים</b> — מפתחות עם הרשאות מוגבלות (למשל רק סגירת קריאה), תוקף וביטול.</li>
+      </ul></div>
+      <div><h4>בכל ממשק, אותו מבנה</h4><ul>
+        <li><b>חיבור:</b> שדות שנגזרים מהגדרת הממשק בקוד. סוד נכתב ולא נקרא — המסך מראה רק "הוגדר ב-12.11 ע"י …".</li>
+        <li><b>מיפויים:</b> טבלת התאמה בין הערכים שלנו לשלהם.</li>
+        <li><b>בדיקת חיבור:</b> קריאה אמיתית, תשובה בעברית מה לא עבד ("כתובת נכונה, סיסמה שגויה").</li>
+        <li><b>יומן:</b> כל קריאה, נכנסת ויוצאת, עם תוצאה, זמן ושגיאה, וכפתור "שלח שוב" לכושלות.</li>
+        <li><b>הפעלה / השהיה</b> בלי למחוק את ההגדרות.</li>
+        <li>הגדרות לפי חברה. כל שינוי נרשם ביומן הביקורת.</li>
+      </ul>
+      <h4 style="margin-top:10px">ישויות</h4><div class="ents"><span class="ent">integration</span><span class="ent">integration_secret</span><span class="ent">integration_mapping</span><span class="ent">integration_call</span><span class="ent">api_key</span><span class="ent">gateway</span></div></div>
+    </div>
+  </article>
+
+  <article class="mod" id="alarm"><div class="mod-h"><span class="mod-id">M14</span><h3>אזעקה</h3><span class="chip c-warn">חדש</span></div>
+    <p>רכזת PIMA ב-<span class="mono">10.0.0.95</span> מדווחת בפרוטוקול SIA DC-09 לשער המקומי (<span class="mono">10.0.0.113:10001</span>), שעונה לה ושולח לענן. נמצא בתפריט "מבנה ואבטחה".</p>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul>
+        <li><b>מצב לכל אזור:</b> דרוך / מנוטרל, מתי ומי (קוד המשתמש ברכזת משויך לעובד), עד מתי צריך להיות דרוך, ואות חיים אחרון.</li>
+        <li><b>יומן:</b> דריכות, נטרולים, אזעקות, תקלות — עם סינון, ומי טיפל ומתי.</li>
+        <li><b>אזעקה פעילה:</b> פס אדום בכל המערכת, נשלח בוואטסאפ (ושיחה קולית) לרמה 1 עם "קיבלתי ✅ / אזעקת שווא". אין מענה תוך X דקות — רמה 2. מי שלוחץ ראשון "קיבלתי" — השאר מקבלים "אין צורך".</li>
+        <li><b>התראות:</b> לכל סוג אירוע (אזעקה, לא נדרך בזמן, דריכה/נטרול, תקלה) — מקבלים, ערוצים (וואטסאפ, Push, שיחה, SMS) ומתי (תמיד, מחוץ לשעות העבודה, רק כשדרוך).</li>
+        <li><b>מי רואה את המסך</b> — יכולת <span class="mono">alarm.view</span> בקבוצות והרשאות. מקבלי ההתראות — רשימה נפרדת.</li>
+        <li><b>דריכה מרחוק:</b> לא אפשרית בפרוטוקול הנוכחי. אפשרית אחרי קושחת JSON או ממסר על כניסת המפתח ברכזת.</li>
+      </ul></div>
+      <div><h4>ישויות</h4><div class="ents"><span class="ent">alarm_panel</span><span class="ent">alarm_partition</span><span class="ent">alarm_zone</span><span class="ent">alarm_user_code</span><span class="ent">alarm_event</span><span class="ent">alarm_alert_rule</span><span class="ent">alarm_ack</span></div>
+      <h4 style="margin-top:10px">מסכים</h4><ul><li>קונסולה: מצב · יומן · התראות ומי רואה · קודים וגלאים · אריח ב"היום"</li><li>בוט: התראה + "קיבלתי"</li></ul></div>
+    </div>
+  </article>
+  <article class="mod" id="rentals"><div class="mod-h"><span class="mod-id">M15</span><h3>נכסים וחוזי שכירות</h3><span class="chip c-warn">חדש · מחליף את דומיין "נדל"ן וחוזים"</span></div>
+    <p>כל החוזים של החברה מול נכסים, בשני הכיוונים: נכסים שהחברה שוכרת (משרדים, מחסנים) ונכסים שהחברה משכירה (שטח, חנייה). היום הם יושבים כפריטי רכוש עם שדות של שוכר בלבד.</p>
+    <div class="cols">
+      <div><h4>עיקר</h4><ul>
+        <li><b>חוזה:</b> כיוון, נכס, צד שני, תקופה, שטח, שכירות חודשית והצמדה.</li>
+        <li><b>אופציות הארכה</b> עם המועד האחרון להודיע על מימוש, וכפתורי "מממשים" / "לא מממשים". מימוש מאריך את החוזה.</li>
+        <li><b>ביטחונות:</b> ערבות בנקאית (סכום ותוקף) או פיקדון. כשהחברה שוכרת: הערבות שנתנו. כשהחברה משכירה: הערבות שקיבלנו.</li>
+        <li><b>ביטוח:</b> כשהחברה שוכרת, קישור לפוליסה שמכסה את הנכס (M4). כשהחברה משכירה, אישור ביטוח מהשוכר עם תוקף.</li>
+        <li><b>תשלומים מהשוכר:</b> לוח חודשי, סימון "התקבל", ותשלום שלא התקבל מופיע ב"דורש טיפול".</li>
+        <li><b>תיק מסמכים:</b> חוזה חתום, ערבות, אישור ביטוח. מה שחסר מסומן באדום.</li>
+        <li><b>סריקת חוזה:</b> צילום של הסכם השכירות, ו-Claude ממלא כיוון, צדדים, תאריכים, שכירות, אופציה וערבות. החוזה נשמר בתיק.</li>
+        <li><b>לוח התוקפים (M5):</b> סיום חוזה, מועד הודעה על אופציה, תוקף ערבות ואישור ביטוח של שוכר נכנסים לבד, עם תזכורות.</li>
+        <li>נכס שכור מקושר לאתר בעץ המיקומים (M1), כך שרואים מה נמצא בו.</li>
+      </ul></div>
+      <div><h4>ישויות</h4><div class="ents"><span class="ent">property</span><span class="ent">rental_contract</span><span class="ent">rental_option</span><span class="ent">guarantee</span><span class="ent">rent_payment</span><span class="ent">tenant_insurance</span></div>
+      <h4 style="margin-top:10px">מסכים</h4><ul><li>קונסולה: חוזים (שוכרים / משכירים) · כרטיס חוזה · חוזה חדש · סריקת חוזה</li></ul></div>
+    </div>
+  </article>
+</section>
+
+<!-- 4 screens -->
+<section id="screens">
+  <div class="sec-head"><span class="sec-no">04</span><h2>מסכים מרכזיים</h2><p class="lead">שלד בלבד, לא עיצוב סופי. הבסיס: רכיבי shadcn ותבניות מ-21st.dev (מעטפת Dashboard Shell עם תפריט צד שהופך למגירה, Data Table עם מיון/סינון/בחירה, Kanban, Stepper, כרטיסי מתג). כיוון ויזואלי: שקט וענייני, צבע רק כשהוא אומר משהו, מספרים הם הדבר הבולט במסך עבודה.</p></div>
+
+  <figure class="shot"><figcaption><b>קונסולה — "היום בתפעול"</b> · מסך הבית של מנהל התפעול: מה דורש אותו עכשיו, לא גרפים.</figcaption>
+  <div class="scroller"><div class="desk">
+    <div class="sb"><div class="logo">תפעול 360</div><div class="it on">היום</div><div class="grp">נכסים</div><div class="it">רכוש ומיקומים</div><div class="it">השאלות</div><div class="it">צי רכב</div><div class="it">ביטוחים</div><div class="it">לוח תוקפים</div><div class="grp">שירות</div><div class="it">Fix</div><div class="it">הרשאות תוכנות</div><div class="grp">מבנה</div><div class="it">מצלמות</div><div class="it">חשמל ותאורה</div><div class="grp">אנשים</div><div class="it">עובדים</div><div class="it">קליטה ועזיבה</div><div class="grp">מערכת</div><div class="it">ניהול</div></div>
+    <div class="main">
+      <div class="bar"><span class="t">היום · יום רביעי 19.11</span><span class="search">חיפוש או סריקה… (Ctrl+K)</span><span class="btn p">+ חדש</span></div>
+      <div class="kpis"><div class="kpi alert"><b>4</b><span>קריאות חורגות SLA</span></div><div class="kpi w"><b>7</b><span>השאלות באיחור</span></div><div class="kpi w"><b>3</b><span>תוקפים השבוע</span></div><div class="kpi"><b>2</b><span>מסירות רכב היום</span></div></div>
+      <div class="split">
+        <div class="pane"><h5>דורש טיפול</h5>
+          <div class="row"><span class="sev bad"></span><div class="grow">מזגן חדר ישיבות 2 לא מקרר<div class="sub">FX-1182 · חורג ב-3 שעות · קבלן מיזוג</div></div><span class="btn">העבר</span></div>
+          <div class="row"><span class="sev bad"></span><div class="grow">בקשת הרשאה — דנה לוי, פריוריטי רכש<div class="sub">ממתין לביצוע 2 ימים · מתחילה ב-23.11</div></div><span class="btn">פתח</span></div>
+          <div class="row"><span class="sev warn"></span><div class="grow">מקדחה DW-0412 אצל יוסי כהן<div class="sub">היה צריך לחזור ב-17.11</div></div><span class="btn">תזכורת</span></div>
+          <div class="row"><span class="sev warn"></span><div class="grow">טסט 12-345-67 (קיה ספורטאז')<div class="sub">בעוד 6 ימים · נהג: אבי מזרחי</div></div><span class="btn">קבע</span></div>
+        </div>
+        <div class="pane"><h5>היום בשטח</h5>
+          <div class="row"><div class="grow">10:00 מסירת רכב — מיכל ברק<div class="sub">טויוטה קורולה · 98-765-43</div></div><span class="chip c-info">מתוכנן</span></div>
+          <div class="row"><div class="grow">12:30 קליטה — 2 עובדים<div class="sub">ציוד מוכן 5/6 · הרשאות 9/11</div></div><span class="chip c-warn">חסר</span></div>
+          <div class="row"><div class="grow">14:00 ספירת מלאי — מחסן ב'</div><span class="chip c-mute">משימה</span></div>
+          <div class="row"><div class="grow">מצלמה "חניון צפון" מנותקת</div><span class="chip c-bad">תקלה</span></div>
+        </div>
+      </div>
+    </div>
+  </div></div></figure>
+
+  <figure class="shot"><figcaption><b>קונסולה — כרטיס פריט</b> · כל מה שיש לדעת על פריט בעמוד אחד: מי מחזיק, איפה הוא, מתי פג, מה קרה לו.</figcaption>
+  <div class="scroller"><div class="desk">
+    <div class="sb"><div class="logo">תפעול 360</div><div class="it">היום</div><div class="grp">נכסים</div><div class="it on">רכוש ומיקומים</div><div class="it">השאלות</div><div class="it">צי רכב</div><div class="it">ביטוחים</div></div>
+    <div class="main">
+      <div class="bar"><span class="sub">רכוש › מחשבים › ניידים</span></div>
+      <div class="bar"><span class="t">Dell Latitude 7440 <span class="mono sub">IT-00318</span></span><span class="chip c-ok">בשימוש</span><span class="btn">העבר</span><span class="btn">החזר למלאי</span><span class="btn">פתח קריאה</span><span class="btn">הדפס מדבקה</span></div>
+      <div class="split">
+        <div class="pane" style="display:grid;gap:8px">
+          <div class="tabs"><span class="on">פרטים</span><span>תנועות</span><span>מסמכים</span><span>קריאות</span><span>תוקפים</span></div>
+          <table class="mini"><tbody>
+            <tr><th>מחזיק</th><td>רונית שמש · רכש</td><th>מיקום</th><td>בית שמש › קומה 2 › חדר 214</td></tr>
+            <tr><th>סידורי</th><td class="mono">5CG3281XQ</td><th>ספק</th><td>אלקטרה מחשבים</td></tr>
+            <tr><th>נרכש</th><td>03.2025 · ₪6,240</td><th>אחריות עד</th><td><span class="chip c-warn">03.2026</span></td></tr>
+            <tr><th>מעבד</th><td>i7-1365U</td><th>זיכרון</th><td>32GB</td></tr>
+          </tbody></table>
+        </div>
+        <div class="pane" style="display:grid;gap:8px">
+          <div style="display:flex;gap:10px;align-items:center"><span class="qr" aria-hidden="true"></span><div><b class="mono">tiful360.com/a/IT-00318</b><div class="sub">סריקה פותחת את הכרטיס, או קריאת שירות למי שאינו מתפעל</div></div></div>
+          <h5>תנועות אחרונות</h5>
+          <div class="timeline"><div>12.10.25 מסירה לרונית שמש · נחתם במקום</div><div>10.10.25 הוצא ממחסן IT</div><div>04.03.25 נקלט · חשבונית 88213</div></div>
+        </div>
+      </div>
+    </div>
+  </div></div></figure>
+
+  <div class="shot"><p class="shot" style="font-size:14px;color:var(--muted)"><b style="color:var(--ink);font-family:var(--f-head)">אפליקציה בטלפון</b> · סריקה והשאלה, מסירת רכב, הסביבה האישית, ופתיחת קריאה מהבוט.</p>
+  <div class="phones">
+    <div class="phone"><div class="ph-top"><span class="sub">מצב תפעול · מחסן א'</span><b>הוצאת כלים</b></div>
+      <div class="ph-body">
+        <div class="viewfinder"><span>כוונו למדבקה · או הקלידו מספר</span></div>
+        <div class="tile"><span class="sub">מקבל</span><b>יוסי כהן · צוות אתרים</b></div>
+        <div class="tile"><div class="row"><div class="grow">מקדחה DeWalt <span class="mono sub">DW-0412</span></div><span class="chip c-ok">זמין</span></div><div class="row"><div class="grow">ערכת מדידה <span class="mono sub">KT-007</span><div class="sub">5 פריטים</div></div><span class="chip c-ok">זמין</span></div></div>
+        <div class="tile"><span class="sub">להחזיר עד</span><b>26.11 (ברירת מחדל: 7 ימים)</b></div>
+        <div class="big-btn">חתימה ושחרור (2)</div>
+      </div>
+      <div class="ph-nav"><span class="on">סריקה</span><span>השאלות</span><span>רכבים</span><span>קריאות</span></div></div>
+
+    <div class="phone"><div class="ph-top"><span class="sub">מסירת רכב · 98-765-43</span><b>מצב הרכב</b></div>
+      <div class="ph-body">
+        <div class="steps"><div class="step done"><i>✓</i>נהג</div><div class="step now"><i>2</i>מצב</div><div class="step"><i>3</i>תמונות</div><div class="step"><i>4</i>חתימה</div></div>
+        <div class="car" aria-label="שרטוט רכב עם 2 סימוני נזק">
+          <svg viewBox="0 0 200 90" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><rect x="20" y="15" width="160" height="60" rx="22" fill="none"/><rect x="60" y="22" width="80" height="46" rx="8" fill="none"/><circle cx="50" cy="12" r="7" fill="var(--surface)"/><circle cx="150" cy="12" r="7" fill="var(--surface)"/><circle cx="50" cy="78" r="7" fill="var(--surface)"/><circle cx="150" cy="78" r="7" fill="var(--surface)"/></svg>
+          <span class="dmg" style="top:22px;right:36px">1</span><span class="dmg" style="bottom:20px;left:60px">2</span>
+        </div>
+        <div class="tile"><span class="sub">נזקים</span><div>1 · שריטה, פגוש קדמי ימין <span class="sub">(קיים מהמסירה הקודמת)</span></div><div>2 · מכה, דלת אחורית שמאל <span class="chip c-bad">חדש</span></div></div>
+        <div class="tile"><div class="row"><div class="grow">ק"מ</div><b class="mono">48,212</b></div><div class="row"><div class="grow">דלק</div><div class="fuel" style="width:110px"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div></div></div>
+        <div class="big-btn">המשך לתמונות</div>
+      </div>
+      <div class="ph-nav"><span>סריקה</span><span>השאלות</span><span class="on">רכבים</span><span>קריאות</span></div></div>
+
+    <div class="phone"><div class="ph-top"><span class="sub">בוקר טוב, מיכל</span><b>הסביבה שלי</b></div>
+      <div class="ph-body">
+        <div class="tile"><div class="row"><div class="grow"><b>לא החתמת היום</b><div class="sub">אתמול 8:47 שעות</div></div></div><div class="big-btn ok">כניסה 08:02</div></div>
+        <div class="big-btn ghost">+ קריאת שירות</div>
+        <div class="tile"><span class="sub">הקריאות שלי</span><div class="row"><div class="grow">מסך שני לא נדלק</div><span class="chip c-info">בטיפול</span></div></div>
+        <div class="tile"><span class="sub">אצלי</span><div class="row"><div class="grow">Dell Latitude · מסך 27"</div></div><div class="row"><div class="grow">מקרן נייד</div><span class="chip c-warn">להחזיר מחר</span></div><div class="row"><div class="grow">טויוטה קורולה · טסט 02.2026</div></div></div>
+        <div class="tile"><span class="sub">לחתימה</span><div class="row"><div class="grow">פרוטוקול מסירת רכב</div><span class="btn p">חתום</span></div></div>
+      </div>
+      <div class="ph-nav"><span class="on">בית</span><span>נוכחות</span><span>בקשות</span><span>שלי</span></div></div>
+
+    <div class="phone wa"><div class="ph-top"><b>משימון</b><span class="sub" style="color:#d5f3ee">בוט</span></div>
+      <div class="ph-body chat">
+        <div class="bub me">המזגן בחדר 214 מטפטף</div>
+        <div class="bub bot">פותח קריאת שירות 🛠️<br>*מיזוג · מזגן מטפטף*<br>מיקום: בית שמש › קומה 2 › חדר 214 (הבחירה האחרונה שלך)<br>לצרף תמונה? אפשר לשלוח עכשיו.</div>
+        <div class="wbtn"><span>פתח קריאה ✅</span><span>מיקום אחר</span><span>ביטול 🗑️</span></div>
+        <div class="bub me">פתח קריאה ✅</div>
+        <div class="bub bot">נפתחה FX-1190 ✅<br>צוות תפעול · יעד: היום עד 16:00<br>אעדכן כשיש תשובה.</div>
+      </div>
+      <div class="ph-nav"><span></span><span></span><span></span><span></span></div></div>
+  </div></div>
+
+  <figure class="shot"><figcaption><b>קונסולה — בקשת הרשאות, מעקב</b> · שלבי הבקשה בראש, כל שורה עם מי מאשר ומי מבצע, והפרוטוקולים נוצרים בכל שלב.</figcaption>
+  <div class="scroller"><div class="desk">
+    <div class="sb"><div class="logo">תפעול 360</div><div class="grp">שירות</div><div class="it">Fix</div><div class="it on">הרשאות תוכנות</div><div class="it">· בקשות</div><div class="it">· מטריצה</div><div class="it">· קטלוג</div><div class="it">· סקירות</div></div>
+    <div class="main">
+      <div class="bar"><span class="t">AR-2026-0147 · דנה לוי · קניינית</span><span class="chip c-info">בביצוע</span><span class="btn">פרוטוקול בקשה (PDF)</span></div>
+      <div class="pane"><div class="steps">
+        <div class="step done"><i>✓</i>בקשה<br><span class="sub">רחלי (HR) · חתום 17.11</span></div>
+        <div class="step done"><i>✓</i>אישור מנהל<br><span class="sub">משה ק. · 17.11 · בוט</span></div>
+        <div class="step done"><i>✓</i>אישור בעלי מערכת<br><span class="sub">2/2</span></div>
+        <div class="step now"><i>4</i>ביצוע<br><span class="sub">3/5 שורות</span></div>
+        <div class="step"><i>5</i>אימות<br><span class="sub">העובדת</span></div>
+        <div class="step"><i>6</i>פרוטוקול ביצוע</div>
+      </div></div>
+      <div class="pane"><table class="mini"><thead><tr><th>מערכת › מודול</th><th>הרשאה</th><th>מבצע</th><th>מצב</th><th>משתמש שנפתח</th><th></th></tr></thead><tbody>
+        <tr><td>פריוריטי › רכש</td><td><span class="lv w">כתיבה</span></td><td>אדמין פריוריטי</td><td><span class="chip c-ok">בוצע</span></td><td class="mono">DANAL</td><td class="sub">18.11 09:12</td></tr>
+        <tr><td>פריוריטי › מלאי</td><td><span class="lv r">צפייה</span></td><td>אדמין פריוריטי</td><td><span class="chip c-ok">בוצע</span></td><td class="mono">DANAL</td><td class="sub">18.11 09:14</td></tr>
+        <tr><td>משימון</td><td><span class="lv w">משתמשת</span></td><td>אוטומטי</td><td><span class="chip c-ok">בוצע</span></td><td class="mono">dana@</td><td class="sub">17.11 16:40</td></tr>
+        <tr><td>כוננים › P:\רכש</td><td><span class="lv w">כתיבה</span></td><td>IT · אבי</td><td><span class="chip c-warn">ממתין 2 ימים</span></td><td>—</td><td><span class="btn">תזכורת</span></td></tr>
+        <tr><td>Google Workspace</td><td><span class="lv w">חשבון</span></td><td>אוטומטי</td><td><span class="chip c-mute">מתוזמן 23.11 08:00</span></td><td>—</td><td></td></tr>
+      </tbody></table></div>
+    </div>
+  </div></div></figure>
+
+  <figure class="shot"><figcaption><b>קונסולה — מטריצת הרשאות</b> · עובד × מערכת. לחיצה על תא פותחת את ההרשאה והיסטוריית הבקשות שלה. ניתן לסנן לפי מחלקה ולייצא לביקורת.</figcaption>
+  <div class="scroller"><div class="desk" style="grid-template-columns:1fr"><div class="main">
+    <div class="bar"><span class="t">מטריצת הרשאות</span><span class="btn">מחלקה: רכש</span><span class="btn">רק חריגות מהחבילה</span><span class="btn">ייצוא</span><span class="btn">ייבוא</span></div>
+    <div class="pane"><table class="mini matrix"><thead><tr><th>עובד</th><th>פריוריטי</th><th>משימון</th><th>תפעול 360</th><th>כוננים</th><th>ויפלנס</th><th>סמנטו</th><th>Google</th></tr></thead><tbody>
+      <tr><td>דנה לוי · קניינית</td><td><span class="lv w">כ</span></td><td><span class="lv w">כ</span></td><td>—</td><td><span class="lv p">ממתין</span></td><td>—</td><td>—</td><td><span class="lv p">מתוזמן</span></td></tr>
+      <tr><td>משה קדוש · מנהל רכש</td><td><span class="lv a">מנהל</span></td><td><span class="lv a">מנהל</span></td><td><span class="lv r">צ</span></td><td><span class="lv w">כ</span></td><td><span class="lv r">צ</span></td><td>—</td><td><span class="lv w">כ</span></td></tr>
+      <tr><td>רונית שמש · קניינית</td><td><span class="lv w">כ</span></td><td><span class="lv w">כ</span></td><td>—</td><td><span class="lv w">כ</span></td><td><span class="lv w">כ</span> <span class="chip c-bad">חריגה</span></td><td>—</td><td><span class="lv w">כ</span></td></tr>
+    </tbody></table><p class="sub" style="margin-top:6px">צ = צפייה · כ = כתיבה · "חריגה" = הרשאה שאינה בחבילת התפקיד, תעלה בסקירה הרבעונית</p></div>
+  </div></div></div></figure>
+
+  <figure class="shot"><figcaption><b>קונסולה — Fix, לוח צוות</b> · קנבן לפי מצב, פס חומרה לפי SLA, סינון לפי אתר וצוות.</figcaption>
+  <div class="scroller"><div class="desk" style="grid-template-columns:1fr"><div class="main">
+    <div class="bar"><span class="t">Fix · צוות תפעול</span><span class="btn">אתר: כולם</span><span class="btn">רק שלי</span><span class="btn p">+ קריאה</span></div>
+    <div class="kan">
+      <div class="col"><h6>חדשה <span>5</span></h6><div class="tk"><b>מזגן מטפטף · 214</b><span class="sub">FX-1190 · בוט · לפני 4 דק'</span></div><div class="tk"><b>חסר כיסא בחדר 108</b><span class="sub">FX-1189 · אפליקציה</span></div></div>
+      <div class="col"><h6>בטיפול <span>8</span></h6><div class="tk" style="border-inline-start:3px solid var(--bad)"><b>מזגן חדר ישיבות 2</b><span class="sub">קבלן מיזוג · חורג 3 ש'</span></div><div class="tk"><b>החלפת נורות לובי</b><span class="sub">שמעון · היום</span></div></div>
+      <div class="col"><h6>ממתין לגורם חוץ <span>3</span></h6><div class="tk" style="border-inline-start:3px solid var(--warn)"><b>מדפסת קומה 3</b><span class="sub">ספק · נשלח קישור</span></div></div>
+      <div class="col"><h6>נסגרה השבוע <span>41</span></h6><div class="tk"><b>מפתח לארון 12</b><span class="sub">👍 מהעובד</span></div></div>
+    </div>
+  </div></div></div></figure>
+
+  <figure class="shot"><figcaption><b>קונסולה — חיבור מצלמה (אשף)</b> · ארבעה שלבים, בלי שורת קוד. משמאל: קיר המצלמות אחרי החיבור.</figcaption>
+  <div class="scroller"><div class="desk" style="grid-template-columns:1fr"><div class="main">
+    <div class="split" style="grid-template-columns:1.2fr 1fr">
+      <div class="pane"><div class="wiz">
+        <div class="wsteps"><div class="done">✓ סוג מכשיר</div><div class="on">2 · כתובת והתחברות</div><div>3 · ערוצים ותמונה</div><div>4 · שם, מיקום והרשאה</div></div>
+        <div style="display:grid;gap:8px">
+          <div class="opts"><div class="opt on">Hikvision NVR</div><div class="opt">Dahua</div><div class="opt">ONVIF כללי</div></div>
+          <div class="field"><span>שער</span><span class="in">שער משרד בית שמש · מחובר</span></div>
+          <div class="field"><span>כתובת ברשת</span><span class="in mono">192.168.10.40</span></div>
+          <div class="field"><span>משתמש</span><span class="in mono">viewer</span></div>
+          <div class="field"><span>סיסמה (נשמרת בשער בלבד)</span><span class="in">••••••••</span></div>
+          <div class="bar"><span class="btn p">בדוק חיבור</span><span class="chip c-ok">נמצאו 12 ערוצים</span></div>
+        </div>
+      </div></div>
+      <div class="pane"><h5>קבוצה: כניסה וחניון · 6 מצלמות</h5><div class="cams">
+        <div class="cam"><em>LIVE</em><span>כניסה ראשית</span></div><div class="cam"><em>LIVE</em><span>לובי</span></div><div class="cam off"><span>חניון צפון · מנותקת</span></div>
+        <div class="cam"><em>LIVE</em><span>חניון דרום</span></div><div class="cam"><em>LIVE</em><span>רמפה</span></div><div class="cam"><em>LIVE</em><span>שער אחורי</span></div>
+      </div><p class="sub" style="margin-top:6px">צפייה נרשמת ביומן · ההרשאה לקבוצה, לא למצלמה</p></div>
+    </div>
+  </div></div></div></figure>
+
+  <figure class="shot"><figcaption><b>קונסולה — חשמל ותאורה</b> · שרטוט קומה עם אזורים, מתג לכל אזור, ושגרה יומית מתחת. יציאות מוגנות לא מופיעות כמתג.</figcaption>
+  <div class="scroller"><div class="desk" style="grid-template-columns:1fr"><div class="main">
+    <div class="bar"><span class="t">תאורה · בית שמש · קומה 2</span><span class="btn">קומה 1</span><span class="btn">קומה 2</span><span class="btn">כבה הכל בקומה</span><span class="chip c-ok">ארון ראשי מחובר</span></div>
+    <div class="split" style="grid-template-columns:1.3fr 1fr">
+      <div class="floor" aria-label="שרטוט קומה 2">
+        <div class="room lit" style="top:8px;right:8px;width:40%;height:46%"><b>אופן ספייס</b><span style="display:flex;justify-content:space-between">3 יציאות <span class="sw on"></span></span></div>
+        <div class="room" style="top:8px;left:8px;width:26%;height:46%"><b>ישיבות 2</b><span style="display:flex;justify-content:space-between">כבוי <span class="sw"></span></span></div>
+        <div class="room lit" style="top:8px;left:calc(26% + 16px);width:calc(34% - 32px);height:46%"><b>מטבחון</b><span style="display:flex;justify-content:space-between">עקיפה עד 20:00 <span class="sw on"></span></span></div>
+        <div class="room lit" style="bottom:8px;right:8px;width:60%;height:38%"><b>מסדרון</b><span style="display:flex;justify-content:space-between">שגרה <span class="sw on"></span></span></div>
+        <div class="room" style="bottom:8px;left:8px;width:calc(40% - 24px);height:38%"><b>חדר 214</b><span style="display:flex;justify-content:space-between">כבוי <span class="sw"></span></span></div>
+      </div>
+      <div class="pane"><h5>שגרה: "ימי עבודה"</h5>
+        <div class="sched">
+          <span></span><span class="h">0</span><span class="h"></span><span class="h"></span><span class="h"></span><span class="h"></span><span class="h"></span><span class="h">6</span><span class="h"></span><span class="h"></span><span class="h"></span><span class="h"></span><span class="h"></span><span class="h">12</span><span class="h"></span><span class="h"></span><span class="h"></span><span class="h"></span><span class="h"></span><span class="h">18</span><span class="h"></span><span class="h"></span><span class="h"></span><span class="h"></span><span class="h">23</span>
+          <span>אופן ספייס</span><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i>
+          <span>מסדרון</span><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c on"></i><i class="c auto"></i><i class="c auto"></i><i class="c auto"></i><i class="c auto"></i><i class="c auto"></i><i class="c"></i><i class="c"></i>
+          <span>חוץ</span><i class="c auto"></i><i class="c auto"></i><i class="c auto"></i><i class="c auto"></i><i class="c auto"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><i class="c auto"></i><i class="c auto"></i><i class="c auto"></i><i class="c auto"></i><i class="c auto"></i><i class="c auto"></i><i class="c auto"></i>
+        </div>
+        <p class="sub" style="margin-top:8px">ירוק מלא = דולק · חלש = לפי שקיעה · לא פועל בחגים מלוח החברה · כיבוי כללי 22:00</p>
+      </div>
+    </div>
+  </div></div></div></figure>
+
+  <figure class="shot"><figcaption><b>ניהול — מרכז ייבוא</b> · אותו אשף לכל ישות: העלאה, מיפוי עמודות, בדיקה, ניסיון יבש, ייבוא, וביטול.</figcaption>
+  <div class="scroller"><div class="desk" style="grid-template-columns:1fr"><div class="main">
+    <div class="bar"><span class="t">ייבוא · רכבים</span><span class="btn">הורד תבנית</span><span class="chip c-info">קובץ: fleet-2026.xlsx · 64 שורות</span></div>
+    <div class="steps"><div class="step done"><i>✓</i>העלאה</div><div class="step now"><i>2</i>מיפוי עמודות</div><div class="step"><i>3</i>בדיקה</div><div class="step"><i>4</i>ייבוא</div></div>
+    <div class="split">
+      <div class="pane"><h5>מיפוי</h5>
+        <div class="map-row"><span>מס' רכב</span><span>←</span><b>מספר רישוי</b><span class="chip c-ok">זוהה</span></div>
+        <div class="map-row"><span>חברת ליסינג</span><span>←</span><b>בעלות › חוזה › ספק</b><span class="chip c-ok">זוהה</span></div>
+        <div class="map-row"><span>נהג</span><span>←</span><b>שיוך › עובד (לפי ת"ז או שם)</b><span class="chip c-warn">3 לא נמצאו</span></div>
+        <div class="map-row"><span>טסט</span><span>←</span><b>תוקף טסט</b><span class="chip c-ok">זוהה</span></div>
+        <div class="map-row"><span>הערות מנהל</span><span>←</span><b>לא לייבא</b><span class="chip c-mute">דילוג</span></div>
+      </div>
+      <div class="pane"><h5>תוצאת בדיקה</h5>
+        <div class="row"><div class="grow">חדשים</div><b>51</b></div><div class="row"><div class="grow">עדכון רכב קיים (לפי מספר רישוי)</div><b>10</b></div><div class="row"><div class="grow">שגויים — לא ייובאו</div><b style="color:var(--bad)">3</b></div>
+        <p class="sub">כל ייבוא נשמר כמקבץ אחד. "בטל ייבוא" מחזיר את כל השורות שלו.</p>
+        <div class="bar"><span class="btn">הורד שגויים לתיקון</span><span class="btn p">ייבא 61 שורות</span></div>
+      </div>
+    </div>
+  </div></div></div></figure>
+
+  <figure class="shot"><figcaption><b>ניהול — אינטגרציות</b> · מימין כל הממשקים עם המצב שלהם, משמאל הממשק הפתוח: חיבור, מיפויים, בדיקה ויומן.</figcaption>
+  <div class="scroller"><div class="desk">
+    <div class="sb"><div class="logo">תפעול 360</div><div class="grp">מערכת</div><div class="it">חברות ואתרים</div><div class="it">משתמשים והרשאות</div><div class="it">מרכז ייבוא</div><div class="it on">אינטגרציות</div><div class="it">יומן ביקורת</div></div>
+    <div class="main">
+      <div class="bar"><span class="t">אינטגרציות</span><span class="btn">חברה: אשל הירדן</span></div>
+      <div class="split" style="grid-template-columns:1fr 1.5fr">
+        <div class="pane">
+          <div class="row"><span class="sev ok"></span><div class="grow"><b>משימון</b><div class="sub">דו-כיווני · קריאה אחרונה לפני 4 דק'</div></div><span class="chip c-ok">מחובר</span></div>
+          <div class="row"><span class="sev warn"></span><div class="grow"><b>שעון נוכחות</b><div class="sub">2 שעונים · 3 החתמות לא משויכות</div></div><span class="chip c-warn">דורש מיפוי</span></div>
+          <div class="row"><span class="sev bad"></span><div class="grow"><b>GIT</b><div class="sub">התחברות נכשלה · 19.11 22:10</div></div><span class="chip c-bad">תקלה</span></div>
+          <div class="row"><span class="sev ok"></span><div class="grow"><b>מייל יוצא</b><div class="sub">Resend · notify.tiful360.com</div></div><span class="chip c-ok">מחובר</span></div>
+          <div class="row"><span class="sev"></span><div class="grow"><b>Google Workspace</b><div class="sub">התחברות · יומן · פתיחת חשבונות</div></div><span class="chip c-mute">לא הוגדר</span></div>
+          <div class="row"><span class="sev ok"></span><div class="grow"><b>AI</b><div class="sub">חילוץ פוליסות והצעות</div></div><span class="chip c-ok">מחובר</span></div>
+          <div class="row"><span class="sev ok"></span><div class="grow"><b>שער משרד בית שמש</b><div class="sub">6 מצלמות · ארון חשמל · שעון</div></div><span class="chip c-ok">מחובר</span></div>
+          <div class="row"><span class="sev"></span><div class="grow"><b>מיכפל</b><div class="sub">ייצוא קבצים</div></div><span class="chip c-ok">פעיל</span></div>
+        </div>
+        <div class="pane" style="display:grid;gap:8px">
+          <div class="bar"><b style="font-family:var(--f-head);font-size:15px">משימון</b><span class="chip c-ok">מחובר</span><span class="btn" style="margin-inline-start:auto">השהה</span></div>
+          <div class="tabs"><span class="on">חיבור</span><span>מיפויים</span><span>יומן</span></div>
+          <div class="field"><span>כתובת המערכת</span><span class="in mono">https://mesimon.eshel.co.il</span></div>
+          <div class="field"><span>מפתח לפנייה למשימון</span><span class="in">•••••••• <span class="sub">הוגדר 12.11 ע"י ישראל · החלף</span></span></div>
+          <div class="field"><span>מפתח שמשימון משתמש בו כדי לסגור קריאות</span><span class="in">•••••••• <span class="sub">נוצר 12.11 · צור חדש</span></span></div>
+          <div class="field"><span>חברות שהממשק פעיל בהן</span><span class="in">אשל הירדן</span></div>
+          <div class="bar"><span class="btn p">בדוק חיבור</span><span class="chip c-ok">משימון ענה · 6 מחלקות, 14 פרויקטים</span></div>
+          <table class="mini"><thead><tr><th>קריאה אחרונה</th><th>כיוון</th><th>תוצאה</th></tr></thead><tbody>
+            <tr><td>FX-1190 → משימה חדשה</td><td>יוצא</td><td><span class="chip c-ok">200</span></td></tr>
+            <tr><td>סגירת FX-1177</td><td>נכנס</td><td><span class="chip c-ok">200</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+  </div></div></figure>
+</section>
+
+<!-- inventory -->
+<section id="inventory">
+  <div class="sec-head"><span class="sec-no">05</span><h2>רשימת המסכים המלאה</h2><p class="lead">כל המסכים לפי מודול ואפליקציה. בכל מסך שיש בו רשימה יש לאדמין כפתור ייבוא.</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th>מודול</th><th>קונסולה</th><th>שטח</th><th>אישי / בוט</th></tr></thead>
+    <tbody>
+      <tr><td><b>היום</b></td><td>היום בתפעול · מרכז התראות · חיפוש וסריקה גלובליים</td><td>המשימות שלי היום</td><td>בית</td></tr>
+      <tr><td><b>M1 רכוש</b></td><td>מרשם (טבלה + מסננים שמורים) · כרטיס פריט · ספירות מלאי · הדפסת מדבקות · ספקים (עץ המיקומים וסוגי הפריטים — בניהול, M12)</td><td>סריקה · ספירה · מסירה/החזרה</td><td>הציוד שלי · חתימה על מסירה</td></tr>
+      <tr><td><b>M2 השאלות</b></td><td>השאלות פתוחות · באיחור · ערכות · מחסנים ומדיניות</td><td>הוצאה · החזרה · מי מחזיק</td><td>ההשאלות שלי · בוט: תזכורת והחזרה</td></tr>
+      <tr><td><b>M3 צי רכב</b></td><td>צי (טבלה) · כרטיס רכב · לוח מסירות · ליסינג (בקשות והצעות) · רמות זכאות · מנויים · דוחות ותאונות</td><td>מסירה · החזרה · עדכון ק"מ</td><td>הרכב שלי · דיווח תקלה/תאונה</td></tr>
+      <tr><td><b>M4 ביטוחים</b></td><td>פוליסות · כרטיס פוליסה · חידושים · תביעות · תשלומים</td><td>—</td><td>—</td></tr>
+      <tr><td><b>M5 תוקפים</b></td><td>לוח תוקפים (רשימה + לוח שנה)</td><td>—</td><td>תקציר יומי בבוט לאחראי</td></tr>
+      <tr><td><b>M6 הרשאות</b></td><td>בקשות · אשף בקשה · בקשה (מעקב) · מטריצה · פרופיל גישה לעובד · קטלוג מערכות · חבילות לפי תפקיד · משימות ביצוע · סקירות תקופתיות · יומן ביקורת</td><td>—</td><td>ההרשאות שלי · בקשת שינוי · בוט: אישור מנהל</td></tr>
+      <tr><td><b>M7 Fix</b></td><td>לוח · רשימה · קריאה · כללי ניתוב · SLA · אחזקה מונעת · דוחות</td><td>התור שלי · קריאה באתר</td><td>קריאה חדשה · הקריאות שלי · בוט: פתיחה, מצב, 👍/👎</td></tr>
+      <tr><td><b>M8 מצלמות</b></td><td>קיר מצלמות · מכשירים · אשף חיבור · קבוצות והרשאות · יומן צפייה</td><td>המצלמות שלי</td><td>המצלמות שלי (אם הורשה)</td></tr>
+      <tr><td><b>M9 חשמל</b></td><td>שרטוט קומה · ארונות ויציאות · אשף חיבור · שגרות וסצנות · יומן</td><td>מתגים</td><td>החדר שלי (אם הורשה)</td></tr>
+      <tr><td><b>M10–11 אנשים</b></td><td>עובדים · כרטיס עובד · לוח קליטות · קליטה · עזיבה · נוכחות · חופשות · שכר (מועבר כמו שהוא)</td><td>—</td><td>נוכחות · בקשות · מסמכים · תלושים · נהלים</td></tr>
+      <tr><td><b>M12 ניהול</b></td><td>חברות ואתרים · משתמשים · קבוצות הרשאה · מרכז ייבוא · תבניות · יומן ביקורת · הגדרות</td><td>—</td><td>—</td></tr>
+      <tr><td><b>M15 חוזי שכירות</b></td><td>חוזים — החברה שוכרת / החברה משכירה · כרטיס חוזה (אופציות, ערבות, ביטוח, תשלומים, מסמכים) · חוזה חדש · סריקת חוזה</td><td>—</td><td>—</td></tr>
+      <tr><td><b>M13 אינטגרציות</b></td><td>רשימת ממשקים ומצבם · ממשק (חיבור, מיפויים, בדיקה, יומן) · שערים מקומיים · מפתחות API</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- perms -->
+<section id="perm">
+  <div class="sec-head"><span class="sec-no">06</span><h2>הרשאות בתוך תפעול 360</h2><p class="lead">לא לבלבל עם M6 (הרשאות לתוכנות של החברה). כאן: מי רואה ועושה מה באפליקציה עצמה.</p></div>
+  <div class="grid2">
+    <div class="card"><h3>המודל</h3><ul>
+      <li><b>חברות:</b> משתמש שייך לחברה דרך <code>membership</code>. כל בדיקה כוללת את החברה הפעילה — אין יותר תפקיד גלובלי.</li>
+      <li><b>יכולות, לא תפקידים:</b> <code>assets.read</code>, <code>loans.checkout</code>, <code>vehicles.handover</code>, <code>access.approve</code>, <code>cameras.view</code>, <code>lighting.switch</code>… רשימה אחת בקוד.</li>
+      <li><b>קבוצות</b> הן אוסף יכולות שהאדמין מרכיב במסך, לפי חברה. קבוצות ברירת מחדל: מנהל תפעול, לוגיסטיקה, IT, HR, כספים, טכנאי, עובד.</li>
+      <li><b>היקף:</b> יכולת יכולה להיות מוגבלת לאתר, מחלקה או קבוצת מצלמות/אזורים. "טכנאי בית שמש", "מצלמות מחסן בלבד".</li>
+      <li>תפריט, מסכים, כפתורים, הבוט וה-API נגזרים כולם מאותה פונקציה <code>can(user, capability, scope)</code>.</li>
+      <li>כל שינוי הרשאה נרשם ביומן שאי אפשר לערוך.</li>
+    </ul></div>
+    <div class="card"><h3>למה זה מתקן את הקיים</h3><ul>
+      <li>היום <code>user_roles</code> בלי חברה: אדמין בחברה א' עובר בדיקת אדמין גם בחברה ב' ברמת המסד.</li>
+      <li>היום רשימת התפקידים ב-3 מקומות (TypeScript, SQL, פונקציית שרת), ואחד מהם חסר שני תפקידים.</li>
+      <li>היום 12 תפקידים קבועים, וכל מסך חדש מצריך לערוך רשימות. עם יכולות — מוסיפים יכולת אחת ומשייכים לקבוצות במסך.</li>
+      <li>אין היום היקף לפי אתר, ולכן אי אפשר לתת לטכנאי רק את האתר שלו או לשומר רק את המצלמות של הכניסה.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- arch -->
+<section id="arch">
+  <div class="sec-head"><span class="sec-no">07</span><h2>ארכיטקטורה</h2><p class="lead">אותם עקרונות שכבר עובדים במשימון (תחומים, קובץ כניסה אחד, רשת רק ב-integrations, בדיקה לכל שינוי), מותאמים ל-TypeScript.</p></div>
+  <div class="scroller"><div class="arch">
+    <div class="layer"><div class="lab">לקוחות</div><div class="boxes"><div class="bx"><b>קונסולה</b><span class="sub">React + Vite + shadcn · דפדפן</span></div><div class="bx"><b>אפליקציה בטלפון</b><span class="sub">אותו קוד, PWA + APK · שטח/אישי · עובד גם בלי רשת לסריקות</span></div><div class="bx"><b>בוט משימון</b><span class="sub">זרימה חדשה ב-wa-flows · קורא ל-API</span></div><div class="bx"><b>ספקים / סוכנים</b><span class="sub">קישור לקריאה · MCP לקריאה בלבד</span></div></div></div>
+    <div class="layer"><div class="lab">שרת API</div><div class="boxes"><div class="bx hl"><b>apps/api · Node + TypeScript</b><span class="sub">תחום לכל מודול: assets · loans · fleet · insurance · obligations · access · fix · cameras · power · people · admin. כל כתיבה = פקודה אחת בטרנזקציה + אירוע ביומן. בדיקת יכולות כאן.</span></div><div class="bx"><b>עבודות רקע</b><span class="sub">תזכורות, תוקפים, שגרות תאורה, סקירות, מיילים · תור במסד (pg-boss)</span></div></div></div>
+    <div class="layer"><div class="lab">נתונים</div><div class="boxes"><div class="bx"><b>Postgres</b><span class="sub">בחשבון שלך · סכמה לכל תחום · RLS כשכבת הגנה שנייה בלבד</span></div><div class="bx"><b>קבצים</b><span class="sub">S3 / Supabase Storage · נתיב לפי חברה</span></div><div class="bx"><b>התחברות</b><span class="sub">Google Workspace + קוד ב-SMS לעובדי שטח</span></div></div></div>
+    <div class="layer"><div class="lab">במשרד</div><div class="boxes"><div class="bx ac"><b>שער מקומי (Gateway)</b><span class="sub">מחשב קטן / Docker ברשת המשרד. מתחבר החוצה לשרת (בלי פורטים פתוחים). מחזיק: מצלמות (RTSP → WebRTC), בקרי חשמל, ושעון הנוכחות (מחליף את סוכן ה-Python). הסיסמאות של המכשירים נשמרות רק בו.</span></div></div></div>
+    <div class="layer"><div class="lab">חיצוני</div><div class="boxes"><div class="bx"><b>משימון</b><span class="sub">API דו-כיווני קיים</span></div><div class="bx"><b>מייל</b><span class="sub">Resend</span></div><div class="bx"><b>AI</b><span class="sub">Claude · חילוץ פוליסות והצעות</span></div><div class="bx"><b>אירוח</b><span class="sub">Render: אתר + API</span></div></div></div>
+  </div></div>
+  <div class="grid2">
+    <div class="card"><h3>מבנה הקוד</h3><ul>
+      <li><code>packages/domain/&lt;תחום&gt;</code> — לוגיקה טהורה: מצבים, מעברים, ולידציה, חישוב SLA ותוקפים. בלי React, בלי מסד.</li>
+      <li><code>apps/api/src/&lt;תחום&gt;/index.ts</code> — פקודות ושאילתות. תחום אחר ניגש רק דרך <code>index.ts</code>.</li>
+      <li><code>apps/api/src/integrations/</code> — כל פנייה החוצה. לכל ממשק "מחבר" עם הגדרה אחת: אילו שדות הוא צריך (מהם נבנה מסך החיבור), בדיקת חיבור, והפעולות שלו. ההגדרות והסודות נקראים מהמסד (מוצפנים), לא ממשתני סביבה. במשתני הסביבה נשאר רק מפתח ההצפנה וכתובת המסד.</li>
+      <li><code>apps/web/src/&lt;תחום&gt;/</code> — מסכים. המסך מדבר רק עם ה-API דרך לקוח מוקלד, אף פעם לא עם המסד.</li>
+      <li><code>apps/gateway/</code> — מנהלי התקנים (driver) לכל יצרן, מאחורי ממשק אחד: <code>listChannels · snapshot · stream · setOutput · readState</code>.</li>
+      <li>טיפוסים משותפים בין שרת ללקוח (סכמות zod), כך שאין <code>as any</code>.</li>
+    </ul></div>
+    <div class="card"><h3>כללים שנאכפים בבדיקה</h3><ul>
+      <li>אין ייבוא בין תחומים חוץ מקובץ הכניסה. אין תלויות מעגליות.</li>
+      <li>פנייה לרשת רק מ-<code>integrations/</code>.</li>
+      <li>קבצי UI לא מייבאים את לקוח המסד.</li>
+      <li>קובץ מעל 400 שורות נכשל בבדיקה.</li>
+      <li>מיגרציות בתיקייה אחת בלבד (היום שתיים).</li>
+      <li>כל ישות שיש לה רשימה — יש לה מגדיר ייבוא.</li>
+      <li>אין <code>process.env</code> מחוץ לקובץ התצורה. ממשק חדש = מחבר חדש, והוא מופיע במסך האינטגרציות מעצמו.</li>
+    </ul></div>
+  </div>
+  <div class="callout info"><b>למה לא להמשיך עם "המסך כותב ישר ל-Supabase".</b><p>זה מה שיצר את הטלאים: לוגיקה מפוזרת ב-50 קבצים, פעולות שנשמרות חלקית (מסירה, קליטה, בקשת הרשאה), ו-380 בדיקות תפקיד במדיניות המסד שצריך לתחזק. שרת אחד עם פקודות אטומיות פותר את שלושתם, וקל לבדוק אותו.</p></div>
+</section>
+
+<!-- tests -->
+<section id="tests">
+  <div class="sec-head"><span class="sec-no">08</span><h2>בדיקות</h2><p class="lead">כמו במשימון: כל שינוי מגיע עם בדיקה, ובדיקה לעולם לא פונה לשירות אמיתי.</p></div>
+  <div class="tbl"><table>
+    <thead><tr><th>רמה</th><th>מה נבדק</th><th>כלי</th><th>דוגמאות</th></tr></thead>
+    <tbody>
+      <tr><td><b>יחידה (domain)</b></td><td>כל כלל עסקי, בלי מסד</td><td>Vitest</td><td>השאלה באיחור · מעבר מצב בבקשת הרשאה · הפרדת סמכויות · חישוב SLA בימי עבודה · שגרת תאורה בחג · השוואת נזקי רכב בין מסירה להחזרה · מיפוי עמודות בייבוא</td></tr>
+      <tr><td><b>שירות (api)</b></td><td>פקודה מלאה מול Postgres אמיתי בזיכרון</td><td>Vitest + PGlite</td><td>מסירה = שיוך + פרוטוקול + תנועה, הכל או כלום · עזיבה פותחת ניתוק לכל ההרשאות · ייבוא ובטל ייבוא</td></tr>
+      <tr><td><b>הרשאות</b></td><td>טבלת יכולת × קבוצה × היקף לכל פקודה</td><td>Vitest</td><td>משתמש חברה א' לא רואה חברה ב' · טכנאי אתר א' לא רואה קריאות אתר ב'</td></tr>
+      <tr><td><b>חוזה</b></td><td>הממשק מול משימון ומול השער</td><td>Vitest + זיופים</td><td>פתיחת קריאה מהבוט · סגירה דו-כיוונית · driver מדומה של Shelly ו-Hikvision</td></tr>
+      <tr><td><b>מסך</b></td><td>רכיבים עם API מדומה</td><td>Testing Library</td><td>אשף בקשה · אשף מצלמה · מסירת רכב · טבלת מרשם</td></tr>
+      <tr><td><b>קצה לקצה</b></td><td>10 מסלולים קריטיים בדפדפן</td><td>Playwright</td><td>הוצאה והחזרה בסריקה · בקשת הרשאה עד פרוטוקול · מסירת רכב בטלפון · פתיחת קריאה</td></tr>
+      <tr><td><b>ארכיטקטורה</b></td><td>הכללים מפרק 07</td><td>dependency-cruiser</td><td>אין ייבוא בין תחומים · אין רשת מחוץ ל-integrations</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout info"><p>כל הבדיקות רצות ב-GitHub בכל PR, ובאג ידוע שעוד לא תוקן מסומן כבדיקה פתוחה, לא כבדיקה שמקבעת את ההתנהגות השגויה.</p></div>
+</section>
+
+<!-- migration -->
+<section id="migration">
+  <div class="sec-head"><span class="sec-no">09</span><h2>הסבה מובנית: ייבוא לפי טבלאות</h2><p class="lead">לא כותבים סקריפטי הסבה. בונים קודם את הליבה, וההסבה היא פיצ'ר של המערכת: מרכז הייבוא מקבל קובץ לכל טבלה, ממפה עמודות ומייבא. אותו כלי משמש גם לאקסלים של אחר כך.</p></div>
+  <div class="grid2">
+    <div class="card"><h3>איך מייבאים</h3><ul>
+      <li>בוחרים טבלה (רכבים, פריטים, עובדים, פוליסות, קריאות…), מורידים תבנית או מעלים קובץ קיים: Excel, CSV או JSON.</li>
+      <li>מיפוי עמודות: המערכת מציעה לפי שם ודוגמת ערכים, האדמין מתקן. ערך יכול לעבור המרה פשוטה (תאריך, מילון ערכים: "בשימוש" ← <code>in_use</code>).</li>
+      <li><b>הפניות לטבלאות אחרות</b> לפי מפתח טבעי: עובד לפי ת"ז או מייל, רכב לפי מספר רישוי, פריט לפי קוד או מספר סידורי. מה שלא נמצא — שורה שגויה.</li>
+      <li>בדיקה ← ניסיון יבש ← ייבוא כמקבץ אחד ← "בטל ייבוא" מחזיר הכל.</li>
+      <li>רשומה קיימת מתעדכנת ולא משוכפלת (לפי אותו מפתח טבעי).</li>
+      <li><b>תבנית מיפוי נשמרת.</b> מיפוי שהוגדר פעם אחת לקובץ מהמערכת הישנה נבחר שוב בלחיצה.</li>
+    </ul></div>
+    <div class="card"><h3>סדר הייבוא</h3><ul>
+      <li>המערכת יודעת אילו טבלאות תלויות באילו, ומציגה את הסדר: חברות ואתרים ← מיקומים ← עובדים ← סוגי פריטים ← פריטים ← רכבים ← פוליסות ← קריאות.</li>
+      <li>ייבוא של טבלה שתלויה בטבלה ריקה מתריע לפני שמתחילים.</li>
+      <li>קבצים מצורפים (תלושים, מסמכים, תמונות): מעלים תיקייה או ZIP, והמערכת משייכת לפי שם הקובץ או עמודה בקובץ הנתונים.</li>
+      <li>משתמשים: ייבוא עם הסיסמאות המוצפנות מקובץ הייצוא, כך שעובדים נכנסים עם אותה סיסמה.</li>
+    </ul></div>
+    <div class="card"><h3>מה יגיע מ-Lovable</h3><ul>
+      <li>ייצוא הפרויקט: כל הטבלאות והמשתמשים בקובץ אחד (פעם ב-24 שעות, עד 5GB).</li>
+      <li>12 תיקיות קבצים, מורדות ידנית מ-Storage.</li>
+      <li>היסטוריית הגישות הדיגיטליות נמחקה ב-10.11 ולא תהיה בייצוא.</li>
+    </ul></div>
+    <div class="card"><h3>מה מוגדר מחדש, במסך האינטגרציות</h3><ul>
+      <li>משימון: כתובת, מפתחות, חברות.</li>
+      <li>שעונים: כתובת כל שעון, ומיפוי מספרי עובד.</li>
+      <li>GIT, מייל, Google, AI, מיכפל.</li>
+      <li>אף אחד מאלה לא נכנס כמשתנה סביבה או בקוד.</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- plan -->
+<section id="plan">
+  <div class="sec-head"><span class="sec-no">10</span><h2>שלבים</h2><p class="lead">כל שלב מסתיים במודול שעובד בייצור, עם הנתונים שלו מיובאים. הזמנים הם הערכה לעבודה רציפה.</p></div>
+  <div class="card" style="padding:4px 18px">
+    <div class="phase"><div class="n">0<small>3 שבועות</small></div><div><h3>יסודות</h3><p>מאגר חדש, שרת API, התחברות, חברות ויכולות, יומן ביקורת, מרכז ייבוא לפי טבלאות, מסך אינטגרציות עם תשתית המחברים, CI עם כל רמות הבדיקה. אין שלב הסבה נפרד: כל מודול שנבנה מקבל מגדיר ייבוא, וממלאים אותו מקבצי הייצוא.</p></div></div>
+    <div class="phase"><div class="n">1<small>4 שבועות</small></div><div><h3>רכוש, מיקומים, ברקוד והשאלות</h3><p>מרשם, כרטיס פריט, עץ מיקומים, מדבקות, סריקה בטלפון, ספירה, השאלות וערכות. החלפת מסך "משאבים" הישן.</p></div></div>
+    <div class="phase"><div class="n">2<small>4 שבועות</small></div><div><h3>צי רכב, ביטוחים, לוח תוקפים</h3><p>רכב כישות, מסירה בטלפון, ליסינג, מנויים, פוליסות ותביעות, ומנוע תוקפים אחד עם תקציר יומי.</p></div></div>
+    <div class="phase"><div class="n">3<small>4 שבועות</small></div><div><h3>הרשאות תוכנות + קליטה ועזיבה</h3><p>קטלוג, חבילות, בקשה עד פרוטוקול, מטריצה, סקירות. קליטה ועזיבה כתזמורת על M1–M3 ו-M6.</p></div></div>
+    <div class="phase"><div class="n">4<small>3 שבועות</small></div><div><h3>Fix + הבוט</h3><p>מוקד, ניתוב, SLA, אחזקה מונעת, פתיחה מ-QR. בצד משימון: זרימת "קריאת שירות" בבוט, תזכורות השאלה ואישורי הרשאה בכפתורים.</p></div></div>
+    <div class="phase"><div class="n">5<small>3 שבועות</small></div><div><h3>הסביבה האישית ונוכחות</h3><p>אפליקציית הטלפון במצב "אני", שעון דרך השער, והעברת חופשות, תלושים, 101 ונהלים.</p></div></div>
+    <div class="phase"><div class="n">6<small>4 שבועות</small></div><div><h3>שער מקומי: מצלמות וחשמל</h3><p>התקנת השער, מנהלי התקנים ליצרנים שיש לך בפועל, אשפי חיבור, קיר מצלמות, שרטוט קומה ושגרות.</p></div></div>
+    <div class="phase"><div class="n">7<small>שבוע</small></div><div><h3>כיבוי הישן</h3><p>ייצוא אחרון מ-Lovable ביום המעבר, ייבוא דרך מרכז הייבוא, הגדרת הממשקים במסך האינטגרציות, מעבר DNS וניתוק Lovable.</p></div></div>
+  </div>
+</section>
+
+<!-- questions -->
+<section id="ui">
+  <div class="sec-head"><span class="sec-no">UI</span><h2>שכבת ה-UI: מערכת עיצוב ורכיבים</h2><p class="lead">כל מסך חדש נבנה לפי <span class="mono">design-system/tiful360/MASTER.md</span> (נוצר עם ui-ux-pro-max) ועם רכיבים מ-21st.dev. נבדק בהדגמה ונאכף בבנייה.</p></div>
+  <div class="grid2">
+    <div class="card"><h3>רכיבים מ-21st.dev</h3><ul>
+      <li><b>Command Palette</b> (Ctrl+K): מסכים, פעולות, עובדים, רכבים, פריטים, קריאות — חיפוש מטושטש, חצים, הדגשה קפיצית.</li>
+      <li><b>Animated Tabs</b>: מחוון שגולש ללשונית הפעילה בכל הלשוניות, בבוחר המצבים ובסרגל התחתון בטלפון; חצים ו-Home/End.</li>
+      <li><b>Animated Number</b>: מספר KPI מתגלגל לערך החדש (ירוק עלייה, אדום ירידה).</li>
+      <li><b>Toast עם "בטל"</b> (בסגנון sonner) לכל פעולה הפיכה: מחיקת החתמה, הסרת תמונה, הסרת נמען.</li>
+    </ul></div>
+    <div class="card"><h3>כללים מ-ui-ux-pro-max</h3><ul>
+      <li>תנועה 150–250ms, לחיצה <span class="mono">scale(.98)</span>, דיאלוג מונפש רק בפתיחה, הכל מכבד <span class="mono">prefers-reduced-motion</span>.</li>
+      <li>טבלאות הופכות לכרטיסים עם תוויות ברוחב טלפון; אין גלילה אופקית ב-375px; יעדי מגע 44px.</li>
+      <li><b>כל טבלה — גם תצוגת אריחים עם תמונה:</b> מתג "טבלה / אריחים" מעל כל רשימה. באריח: תמונת הרכב (תמונת החזית מהמסירה הראשונה; צילום מכרטיס הרכב גובר עליה), תמונת המוצר, דוח התנועה, תמונת הקריאה, או אווטאר של העובד. הבחירה נשמרת לכל משתמש ולכל רשימה.</li>
+      <li>אייקוני SVG, לא אמוג'י; סטטוס תמיד גם במילה; ניגודיות 4.5:1 בבהיר ובכהה.</li>
+      <li>כפתור "רספונסיבי" בהדגמה מציג את אותה מערכת בטלפון 390, טאבלט 768 ומחשב — על אותם נתונים.</li>
+    </ul></div>
+    <div class="card"><h3>הרשאות: כל מודול מצהיר על היכולות שלו</h3><ul>
+      <li>מודול חדש רושם את היכולות שלו (למשל <span class="mono">alarm.view / alarm.ack / alarm.manage</span>). הן מופיעות מיד בקבוצות והרשאות, מקובצות לפי מודול, ומסומנות "חדש · בחרו למי לתת". עד שמחליטים — אף אחד לא מקבל אותן.</li>
+      <li>התפריט, המסכים, הכפתורים, הבוט וה-API נגזרים מאותה טבלה. בלי יכולת צפייה — המסך לא בתפריט וגישה ישירה מחזירה "אין הרשאה".</li>
+      <li>נאכף בבדיקה: כל יכולת שמודול משתמש בה רשומה, וכל יכולת רשומה מופיעה במטריצה.</li>
+    </ul></div>
+    <div class="card"><h3>בדיקות: כל מודול לבד, ואז המכלול</h3><ul>
+      <li><b>יחידה:</b> לכל מודול בנפרד — הפונקציות הטהורות שלו ("מי החזיק ברכב", טיפולים, זיווג החתמות, מכונת מצבי דוח, הסלמת אזעקה) בלי רשת ובלי מסד אמיתי.</li>
+      <li><b>שירות:</b> לכל מודול דרך ה-API שלו מול זיופים (בוט, Vision, שער מקומי).</li>
+      <li><b>סנכרון (המכלול):</b> פקודה במשטח אחד ← בדיקה במשטח השני (בוט ↔ אפליקציה ↔ קונסולה).</li>
+      <li><b>ארכיטקטורה:</b> מודול לא מייבא מודול אחר אלא דרך קובץ הכניסה שלו; אין תלויות מעגליות.</li>
+      <li>בהדגמה עצמה רצות 17 תסריטי Playwright מקצה לקצה אחרי כל שינוי.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="edges">
+  <div class="sec-head"><span class="sec-no">11</span><h2>קצוות שנסגרו</h2><p class="lead">מה קורה כשהמקרה לא נקי. נסגר בבדיקת האפיון מול ההדגמה; הפירוט המלא ב-PRD (GitHub #75).</p></div>
+  <div class="grid2">
+    <div class="card"><h3>מי החזיק ברכב — כלל אחד</h3><ul>
+      <li>נסיעה פתוחה ברכב מאגר ← המסירה שבתוקף לפי תאריך <b>ושעה</b> ← נהג צמוד ← אין תשובה.</li>
+      <li>רכב מאגר בלי נסיעה מתאימה — לא מנחשים.</li>
+      <li>שתי מסירות באותו יום בלי שעה — "לא חד-משמעי" עם מועמדים, בלי שיוך אוטומטי.</li>
+      <li>משמש גם לדוחות וגם לתאונות.</li></ul></div>
+    <div class="card"><h3>דוחות תנועה</h3><ul>
+      <li>מספר דוח ייחודי לרשות — כפילות נחסמת.</li>
+      <li>מועד: קבלה + 30 יום, או המועד שעל הדוח אם מוקדם יותר.</li>
+      <li>עובד שעזב — משויך, לא נשלח בבוט; התראה לתפעול ולשכר (גמר חשבון).</li>
+      <li>"לניכוי משכר" — רק עם הסכמה חתומה בנוהל הרכב (חלק מפרוטוקול המסירה).</li>
+      <li>היסטוריית שיוכים נשמרת: מי, לפי מה, מה ענה.</li></ul></div>
+    <div class="card"><h3>ק"מ</h3><ul>
+      <li>נמוך מהקריאה האחרונה — נחסם, אלא אם תפעול מסמן "החלפת לוח מחוונים".</li>
+      <li>קפיצה חריגה (מעל 6,000 או קצב לא סביר) — דורשת אישור.</li>
+      <li>קריאת AI — העובד תמיד מאשר את המספר; התמונה נשמרת.</li>
+      <li>ק"מ מנסיעה, ממסירה ומטיפול נספר כ"דווח החודש".</li></ul></div>
+    <div class="card"><h3>נסיעות, מסירות, תאונות</h3><ul>
+      <li>שני אנשים על אותו רכב מאגר — השרת קובע, הראשון זוכה.</li>
+      <li>נסיעה פתוחה מעל 12 שעות — תזכורת בבוט, אחר כך התראה לתפעול.</li>
+      <li>מקבל שמסרב לחתום — הפרוטוקול נשמר "לא נחתם" עם סיבה.</li>
+      <li>תאונה מהבוט בלי רכב מזוהה — הבוט שואל מספר רכב; "יש נפגעים" — התראה מיידית.</li>
+      <li>סרטון עד 100MB, נדחס בטלפון.</li></ul></div>
+    <div class="card"><h3>הרשאות ופרוטוקולים</h3><ul>
+      <li>ניתוק — נסגר כשכל השורות נותקו, בלי אימות עובד.</li>
+      <li>גרסה = snapshot נעול, כולל <b>המיתוג ברגע היצירה</b>; החלפת לוגו לא משנה מסמך קודם. תיקון = גרסה חדשה.</li>
+      <li>אישור חלקי — בעל מערכת דוחה שורה, השאר ממשיך.</li>
+      <li>מנהל לא זמין — מאשר חלופי מוגדר.</li></ul></div>
+    <div class="card"><h3>סנכרון והודעות</h3><ul>
+      <li>כל פקודה עם מפתח ייחודי וזמן לקוח — פעולה בלי קליטה נשלחת אחר כך, ולא מתבצעת פעמיים.</li>
+      <li>חברה שלא מחוברת למשימון — Push ומייל במקום בוט.</li>
+      <li>הודעה שלא נמסרה — ערוץ חלופי + התראה למנהלי המערכת.</li>
+      <li>"החזרתי" בבוט — מסמן ועוצר תזכורות; רק סריקה במחסן סוגרת.</li>
+      <li>הארכת השאלה — כלל אחד לכל הערוצים: עד 3 ימים בלי אישור.</li></ul></div>
+  </div>
+</section>
+
+<section id="walk">
+  <div class="sec-head"><span class="sec-no">סיור</span><h2>החלטות מהסיור במערכת (1.12) — כבר בהדגמה</h2><p class="lead">מה שנקבע בזמן המעבר על ההדגמה, לפי מודול. הכל נבנה ונבדק בהדגמה.</p></div>
+  <div class="grid2">
+    <div class="card"><h3>ניווט ואפליקציה</h3><ul>
+      <li>"חזרה" מחזיר בדיוק למסך שממנו נכנסו (כולל הלשונית, למשל "צי רכב · רכבי מאגר").</li>
+      <li><b>אפליקציה אחת לכל העובדים</b>; מודולים לפי הרשאות: "שטח" (סריקה, השאלות, רכבים, קריאות) למנהלי עבודה וטכנאים, "מצלמות" רק למורשים ורק לאתרים שלהם, "תאורה ומיזוג" רק להנהלה.</li>
+      <li>"המסמכים שלי" באזור האישי: פרוטוקולי הרשאות, מסירות רכב, אישורי קבלת ציוד, מסמכים חתומים, דוחות תנועה.</li></ul></div>
+    <div class="card"><h3>רכוש והשאלות</h3><ul>
+      <li>סינון לפי קטגוריה, סוג ואתר/מחסן; לכל פריט רואים איפה הוא.</li>
+      <li>השאלה בבוט: מורשה (למשל מנהל עבודה) סורק ברקוד או כותב קוד ← למי ← עד מתי ← המקבל מאשר בוואטסאפ. רשימת המורשים במסך ההשאלות.</li>
+      <li>צירוף מסמך: מצלמים, והמערכת מזהה לבד אם זה רישיון, פוליסה, חשבונית וכו' ומתייגת.</li></ul></div>
+    <div class="card"><h3>צי רכב</h3><ul>
+      <li>כניסה ויציאה מרכב מאגר גם בבוט ("נכנסתי לרכב" / סריקת QR ← צילום מונה ← מיקום).</li>
+      <li>נסיעה לא סבירה (מעל 140 קמ"ש ממוצע) מסומנת ביומן ובדוח לרשות המיסים; הדוח ממוין לפי ימים עם סיכום יומי ואישור הנוהג.</li>
+      <li>טיפול: כשהק"מ עובר את הסף, הבוט פותח לבד תיאום מול מוקד הליסינג, מודיע לנהג, בודק את היומן שלו ומציע רק מועדים שלא בחופשה.</li>
+      <li>דוח תנועה: מצלמים את הדוח והשדות מתמלאים; לעובד בבוט: "אשלם בעצמי" (קישור לתשלום) או "אעשה הסבה" (קישור להסבה); תזכורת כל יום; אחרי 3 ימים בלי הסבה — קישור לתשלום והתראה לתפעול ולמשאבי אנוש.</li>
+      <li>מנויים: פנגו, מנהרות הכרמל, כביש 6, כביש 6 צפון — ברירת מחדל לכל רכב חברה; פרטי ההתחברות של החברה בכספת; במסירה המערכת פותחת מנוי עם מספר הרכב ושם הנהג, בהחזרה מעבירה למאגר.</li>
+      <li><b>רכב חלופי זמני</b> (תאונה / טיפול): המנויים עוברים זמנית, ודוחות על הרכב החלופי בתקופה משויכים לעובד; "הרכב חזר" מחזיר הכל.</li>
+      <li>קליטת רכב: באותו מעמד רישיון (מתמלא מהצילום) וביטוח (שיוך לפוליסה + אישור), נשמר בתיק הרכב ובפוליסה.</li></ul></div>
+    <div class="card"><h3>ביטוח, Fix, מבנה</h3><ul>
+      <li>פוליסת צי: רשימת הרכבים המבוטחים עם מעבר לכל רכב, שיוך רכב, ו"+ תביעה" (מרכב, מתאונה בתיק הרכב, עם הודעה לסוכן).</li>
+      <li>Fix: שני צוותים בלבד — תפעול ו-IT; ספקים הם "גורם חוץ" עם צפי. כל שינוי סטטוס (קונסולה או בוט) מעדכן את הפותח; הפותח עונה בוואטסאפ והתשובה נכנסת לקריאה; לאחראי כפתורי סטטוס בבוט וסיכום בוקר של הקריאות שלו.</li>
+      <li>מצלמות לפי אתרים (משרדים, מחסן, רכסים, חיפה, אלעד…): הוספה ב-3 צעדים — אתר ← כתובת המקליט ומשיכת מצלמות דרך השער ← מי רואה. יומן צפייה עם מקור (קונסולה/אפליקציה).</li>
+      <li>אזעקה: תצוגה בלבד (אין דריכה מרחוק); כשכל התאורה והמיזוג כבויים והאזעקה לא דרוכה — התראה למנהלי המערכת; לכל סוג התראה אפשר "גם לכל מנהלי המערכת"; בלי מסך קודים.</li>
+      <li>תאורה ומיזוג: שכבת מיזוג נפרדת — בחירת מזגן מסמנת את כל האזור שהוא מכסה; העלאת שרטוט קומה וציור אזורים; היציאות נמשכות מהארון ומסווגות תאורה/מזגן/מוגן; שליטה רק להנהלה ולמי שהוגדר.</li></ul></div>
+    <div class="card"><h3>עובדים והרשאות</h3><ul>
+      <li>"+ עובד חדש" ← שאלון קליטה: סביבת עבודה (משרד: חדר ועמדה; שטח: אתר ומקום ישיבה), ציוד, רכב (מהקטלוג, ישר לסוכנים), הרשאות לפי קבוצת הרשאות + תוספות.</li>
+      <li>אין "אישור בעלי מערכת": <b>מנהל מערכות מידע מאשר בוואטסאפ</b>, ואז המערכת פותחת לבד במערכות עם חיבור, ושולחת משימות למבצעים בשאר.</li>
+      <li>כפתורי הפעולה בכרטיס עובד מימין לשמאל: בקשת הרשאה, שאלון קליטה, שייך פריט, ובסוף התחלת עזיבה.</li></ul></div>
+  </div>
+</section>
+
+<section id="printer">
+  <div class="sec-head"><span class="sec-no">החלטה</span><h2>מדפסת מדבקות — Brother P-touch CUBE עם ערכת פיתוח</h2><p class="lead">הוחלט 16.12.26: מדפסת קומפקטית, על סוללה, אלחוטית, שמדפיסה ברקוד ו-QR ישר מהאפליקציה — בלי חלון הדפסה.</p></div>
+  <div class="qs">
+    <div class="q"><b>הדגם</b><p><b>Brother PT-P910BT (CUBE XP)</b> — 360dpi, סרט עד 36 מ"מ, סוללה נטענת מובנית, Bluetooth ו-USB, ערכת פיתוח לאנדרואיד, iOS ו-Windows. חלופה זולה: PT-P710BT (180dpi, עד 24 מ"מ). מדבקת רכוש: סרט TZe מצופה 24 מ"מ. לפני רכישה — לאשר מול ספק בארץ זמינות ותמיכת ה-SDK בגרסה הנוכחית.</p></div>
+    <div class="q"><b>איך מדפיסים</b><p><b>בטלפון:</b> האפליקציה נעטפת כאפליקציית אנדרואיד (מעטפת דקה, אותו קוד) ומשתמשת בערכת הפיתוח של Brother דרך Bluetooth. <b>במחשב (עמדת קליטה):</b> USB, דרך ערכת הפיתוח ל-Windows. <b>גיבוי:</b> כל דפדפן — דף בגודל המדבקה וחלון הדפסה רגיל.</p></div>
+    <div class="q"><b>מתי מדפיסים</b><p>אוטומטית בסוף כל קליטת פריט (מתג בהגדרות). "הדפס מדבקה מחדש" בסריקת פריט שהמדבקה שלו נפגעה. גיליון לכמה פריטים יחד ממסך הרכוש.</p></div>
+    <div class="q"><b>ניהול המדפסות</b><p>במסך האינטגרציות ← "מדפסות מדבקות": כל מדפסת, למי היא מחוברת (טלפון של עובד או עמדה קבועה), סוללה, הדפסה אחרונה, "מדבקת בדיקה", ויומן הדפסות. מדפסת בלי סוללה — העובד מקבל הודעה ברורה ולא "שגיאה".</p></div>
+    <div class="q"><b>בהדגמה</b><p>שלוש מדפסות: CUBE מחסן (שמעון, Bluetooth), CUBE עמדת קליטה (USB), CUBE אתרים (יוסי). באפליקציה ← סריקה ← "+ קליטת פריט והדפסת מדבקה": צילום, סוג, שם, מיקום ← "שמור והדפס מדבקה". בקונסולה — "שמור והדפס מדבקה" בפריט חדש מדפיס ישר לעמדת הקליטה.</p></div>
+  </div>
+</section>
+
+<section id="nextplan">
+  <div class="sec-head"><span class="sec-no">סבב 8</span><h2>תוכנית הסבב — נבנתה בהדגמה</h2><p class="lead">מה שעלה בסוף הסיור. כל 7 הסעיפים בנויים בהדגמה (✓). "מה נבנה" מתאר איך זה עובד בפועל. מרכז הייבוא — בסבב נפרד.</p></div>
+  <div class="qs">
+    <div class="q"><b>✓ 1. נוכחות — מנהל מחלקת ביצוע רואה את עובדי השטח</b><p>בלשונית "בקרה" — מסנן "העובדים שלי" לכל מנהל: מנהל הביצוע רואה אוטומטית את כל עובדי השטח שתחתיו (לפי היררכיה), עם אותם כרטיסי חריגה. מקבל גם את דוח החריגות שלהם במייל או בבוט.</p><p class="sub"><b>מה נבנה:</b> בנוי: בלשונית "בקרה" בורר "הצג: העובדים של…" לכל מנהל (לפי עץ ההיררכיה, כולל מנהלי משנה). באפליקציה של מנהל העבודה (יוסי כהן) — אריח "הצוות שלי · פערים" עם כפתור תזכורת שנשלחת לעובד בוואטסאפ. בהדגמה נוספו שני עובדי שטח תחת יוסי.</p></div>
+    <div class="q"><b>✓ 2. דוחות נוכחות במייל — בנוי מחדש, פשוט</b><p>במקום טבלת הגדרות: 3 דוחות מוכנים בכרטיסים — "חריגות השבוע" (מי לא החתים, כניסה/יציאה בלבד, לא משלים שעות), "סיכום חודשי לשכר", "חופשות ומחלות מעל הסף". בכל כרטיס: למי (לפי תפקיד: משאבי אנוש, שכר, מנהל ישיר — כל מנהל מקבל רק את שלו), מתי (מתג יומי/שבועי/חודשי ויום), ו<b>תצוגה מקדימה של המייל עצמו</b>. נשלח רק כשיש מה לדווח.</p><p class="sub"><b>מה נבנה:</b> בנוי: שלושה כרטיסים עם מתג הפעלה, תדירות/יום/שעה, ונמענים לפי תפקיד (משאבי אנוש · כל מנהל — רק העובדים שלו · חשבות שכר). בכל כרטיס כתוב מי יקבל בשליחה הבאה ומי לא (אין לו חריגות). "תצוגה מקדימה" מראה את המייל של כל נמען בנפרד.</p></div>
+    <div class="q"><b>✓ 3. קליטה ← פעיל אוטומטית ביום הקליטה</b><p>ביום תחילת העבודה (06:00) העובד עובר לבד מ"קליטה" ל"פעיל": ההתחברות לתפעול 360 נפתחת, ההרשאות המתוזמנות נפתחות, והציוד שהוכן משויך אליו. לא תלוי בשיוך ידני של מחשב.</p><p class="sub"><b>מה נבנה:</b> בנוי: בטעינה (בייצור — 06:00) כל עובד שיום ההתחלה שלו הגיע עובר ל"פעיל": הכניסה נפתחת, השורות האוטומטיות שאושרו מבוצעות, הציוד מהשאלון משויך מהמלאי, והעמדה השמורה הופכת לשלו. הודעת "ברוך הבא" לעובד והודעה למנהל. בהדגמה: כפתור "הדמיית יום ההתחלה" בתיק הקליטה.</p></div>
+    <div class="q"><b>✓ 4. עזיבה — ניתוק אוטומטי עם החרגות</b><p>בתחילת עזיבה נפתח שאלון: לנתק מהכל / חלקית / להחריג. לכל מערכת: "לנתק ביום האחרון" (ברירת מחדל) או "להשאיר עד תאריך" עם סיבה (למשל לסיים משימות מהבית). הניתוק מתבצע אוטומטית בעזרת פרטי ההתחברות של החברה לכל מערכת (פריוריטי, משימון, Google, פנגו…), וההחרגות נכנסות ללוח התוקפים וננעלות בתאריך.</p><p class="sub"><b>מה נבנה:</b> בנוי: "התחל עזיבה" פותח שאלון — יום אחרון, "לנתק הכל" או "ניתוק חלקי / חריגים". לכל הרשאה רואים איך מנתקים (אוטומטי דרך חיבור בכספת, או משימה למבצע). חריג = תאריך + סיבה (חובה). החריגים נכנסים ללוח התוקפים ("חריג עזיבה", אחראי: מנהל מערכות מידע) ומופיעים בתיק העזיבה. העמדה משתחררת ביום האחרון.</p></div>
+    <div class="q"><b>✓ 5. מסך אינטגרציות — כספת אחת לכל הספקים</b><p>פנגו, מנהרות הכרמל, כביש 6, פריוריטי, משימון ועוד: כתובת, משתמש, סיסמה (בכספת, לא מוצגת שוב), "בדוק חיבור", ומה המערכת עושה שם (פתיחת מנוי, ניתוק משתמש). <b>לא שומרים סיסמאות אישיות של עובדים</b> (למשל תיבת המייל שלו) — זה לא חוקי ולא אמין; לעובד נשלח קישור לאיפוס.</p><p class="sub"><b>מה נבנה:</b> בנוי: פאנל "כספת החיבורים" בראש מסך האינטגרציות, עם "בדוק את כולם". נוספו פנגו, מנהרות הכרמל, כביש 6, כביש 6 צפון ומשתמש המערכת של פריוריטי. בכל ממשק — "מה המערכת עושה שם". שמירת פרטי ספק מעדכנת מיד את מנויי הרכב. הודעה קבועה: סיסמאות אישיות של עובדים לא נשמרות.</p></div>
+    <div class="q"><b>✓ 6. חדרים ועמדות — מי יושב איפה</b><p>מפת המטה לפי קומות וחדרים, עם עמדות: תפוסה / פנויה / שמורה לקליטה. בשאלון הקליטה רואים רק עמדות פנויות ובוחרים. עזיבה משחררת את העמדה.</p><p class="sub"><b>מה נבנה:</b> בנוי: במסך "אתרים ומיקומים" — מפת חדרים ועמדות (פנויה ירוק · שמורה כתום · תפוסה אפור). לחיצה על עמדה: לשבץ, לשמור עם הערה ותאריך, או לשחרר. בשאלון הקליטה מוצגים רק חדרים עם עמדה פנויה, ובוחרים עמדה; היא נשמרת עד יום ההתחלה.</p></div>
+    <div class="q"><b>✓ 7. ספירת מלאי — לא צריך כמסך</b><p>המלאי מתעדכן מהסריקות (השאלה, החזרה, מסירה, קליטה). נשאר רק דוח "פריטים שלא נסרקו X חודשים" לבדיקה.</p><p class="sub"><b>מה נבנה:</b> בנוי: כפתור "ספירת מלאי" הוחלף ב"לא נסרקו לאחרונה (N)". בדוח בוחרים כמה זמן (3/6/12 חודשים) ומיקום. אפשר לבקש מכל המחזיקים לסרוק בבוט, או לייצא ל-Excel. כל סריקה מעדכנת "נסרק לאחרונה".</p></div>
+    
+  </div>
+</section>
+
+<section id="questions">
+  <div class="sec-head"><span class="sec-no">12</span><h2>החלטות שצריך ממך</h2><p class="lead">לכל אחת — ההמלצה שלי.</p></div>
+  <div class="qs">
+    <div class="q"><b>1. "מערכת פיקס" — הבנתי נכון?</b><p>הבנתי מוקד קריאות שירות ואחזקה לכל החברה (מחשבים, מבנה, מיזוג, ציוד), שמחליף את "קריאות IT". אם התכוונת למוצר מסוים או למשהו אחר — זה משנה את M7.</p></div>
+    <div class="q"><b>2. שכר, תלושים, 101 וחופשות — בתוך תפעול 360 החדשה?</b><p class="rec">המלצה: להעביר כמו שהם בשלב 5, בלי לאפיין מחדש. הם לא חלק מתפעול ולוגיסטיקה, ואפשר להחליט אחר כך אם הם עוברים למערכת משאבי אנוש נפרדת.</p></div>
+    <div class="q"><b>3. מי היצרנים של המצלמות, המקליט וארון החשמל?</b><p class="rec">צריך דגם מדויק לפני שלב 6. האשף כללי, אבל כל יצרן הוא מנהל התקן שצריך לכתוב ולבדוק מול מכשיר אמיתי.</p></div>
+    <div class="q"><b>4. של מי פרויקט ה-Supabase?</b><p class="rec">לבדוק בחשבון Supabase שלך אם הפרויקט מופיע שם. זה קובע אם ההעתקה היא פקודה אחת או בקשה מ-Lovable, ומתחילים בזה כי זו נקודת הסיכון הגבוהה ביותר.</p></div>
+    <div class="q"><b>5. מסד: Supabase בחשבון שלך, או Postgres נקי?</b><p class="rec">המלצה: Supabase בחשבון שלך — Postgres, התחברות וקבצים בלי לבנות אותם מחדש. כל הלוגיקה בשרת שלנו, כך שאפשר לעבור ל-Postgres אחר בעתיד בלי לשכתב.</p></div>
+    <div class="q"><b>6. מדבקות: באיזו מדפסת?</b><p class="rec">המלצה: מדפסת מדבקות (Brother QL או Zebra) עם מדבקות עמידות לכלי עבודה. אפשר גם גיליונות A4 במדפסת רגילה לשלב הראשון.</p></div>
+    <div class="q"><b>7. חברות: נשאר רב-חברתי?</b><p class="rec">המלצה: כן, כמו היום. ההפרדה בין חברות נבנית מהיסוד ולא כתוספת.</p>
+    <div class="q done"><b>8. עריכה עצמית של החתמות — הוחלט: לא.</b><p>עובד לא עורך החתמות בעצמו. כל תיקון — בקשה (למנהל בוואטסאפ, או בקישור הדוח החודשי לחשבות השכר).</p></div>
+    <div class="q done"><b>9. היעדרות של חלק מיום — הוחלט: לא.</b><p>רק ימים מלאים. אין שורות H במיכפל.</p></div>
+    <div class="q done"><b>10. יתרות — הוחלט: מסך הנוכחות הוא מקור האמת עד הייצוא למיכפל.</b><p>יתרת פתיחה (מהתלוש או מהייבוא) פחות ימי החופשה והמחלה שסומנו במסך "שכר · סגירת חודש". מה שמיוצא למיכפל הוא מה שבמסך.</p></div>
+    <div class="q done"><b>11. החתמה מרחוק — הוחלט: מיקום חובה.</b><p>בלי מיקום — אין החתמה מהטלפון (הודעה לעובד לאפשר מיקום).</p></div>
+    <div class="q done"><b>12. נעילה אוטומטית — הוחלט: אין צורך.</b><p>החודש נסגר כשהשכר מאשרת את כל הדוחות ומייצאת.</p></div></div>
+  </div>
+</section>
+</div>
